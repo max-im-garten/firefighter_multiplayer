@@ -11,8 +11,12 @@ func _ready() -> void:
 	run.call_deferred()
 
 func wait(n: int) -> void:
+	RenderingServer.render_loop_enabled = false # only the last pictures have to be drawn, that saves a lot of time
 	for i in n:
+		if i == n - 3:
+			RenderingServer.render_loop_enabled = true
 		await get_tree().process_frame
+	RenderingServer.render_loop_enabled = true
 
 func mate(id: int, who: String, helmet: int, skin: int, pos: Vector3, look: Vector3, flags: int = 0, brace: int = 0, speed: float = 0.0) -> void:
 	if not Net.crew.has(id):
@@ -29,6 +33,11 @@ func hose(i: int, by: int, flow: int, on: bool = true) -> void:
 	h.flow = flow
 	h.on = on
 	h.rope.clear()
+
+## Without texts
+func bare() -> void:
+	main.hud.set_process(false)
+	main.hud.visible = false
 
 func look(from: Vector3, to: Vector3) -> void:
 	cam.position = from
@@ -80,15 +89,31 @@ func run() -> void:
 			await wait(30)
 		elif v == "towers":
 			look(Vector3(-10, 4.5, 12.0), Vector3(2.5, 3.2, -8))
-			main.hud.visible = false
+			bare()
+		elif v == "fire": # close to the flames
+			look(Vector3(10.0, 1.5, -4.6), Vector3(15.5, 2.0, -7.6))
+			bare()
+		elif v == "jet": # from the side: the whole way of the water
+			mate(3, "Toast", 3, 0, Vector3(3, 0, 4), Vector3(4, 1.4, 6))
+			look(Vector3(6.8, 1.9, -11.8), Vector3(11.6, 1.5, -5.2))
+			bare()
+		elif v == "puddle": # full water on the ground
+			w.player.global_position = Vector3(0, 0.05, 2)
+			w.player.yaw = 0.0
+			w.player.pitch = -0.2
+			hose(0, Net.id(), 2)
+			w.player.cam.make_current()
+			bare()
+			await wait(120)
+			print("puddles ", w.puddles._p.size(), " ", w.puddles._p.slice(0, 3), w.puddles._n.slice(0, 5))
 		elif v == "shed":
 			w.player.cam.make_current()
 		for s: String in looks:
 			Style.use(int(s))
-			await wait(9)
+			await wait(int(main.args.get("wait", "9")))
 			save(out, v, s)
 	get_tree().quit()
 
 func save(out: String, v: String, s: String) -> void:
-	get_viewport().get_texture().get_image().save_png("%s/%s_%s.png" % [out, v, s])
+	get_viewport().get_texture().get_image().save_png("%s/%s_%s%s.png" % [out, v, s, "r" if Style.extra else ""])
 	print(v, " ", s)

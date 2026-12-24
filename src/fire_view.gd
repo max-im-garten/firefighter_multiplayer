@@ -20,7 +20,9 @@ var _shown: PackedFloat32Array = [] ## smooth flame size
 var _size: PackedFloat32Array = []
 var _shift: PackedVector3Array = []
 var _turn: int = 0
+var _haze: Array[MeshInstance3D] = []
 var _said: float = 0.0
+var _burning: float = 0.0
 
 
 func _ready() -> void:
@@ -39,6 +41,13 @@ func _ready() -> void:
 		add_child(l)
 		_lights.append(l)
 		_sounds.append(Snd.loop("fire", l))
+		var h := MeshInstance3D.new()
+		var q := QuadMesh.new()
+		q.size = Vector2(9, 8)
+		h.mesh = q
+		h.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(h)
+		_haze.append(h)
 	Style.changed.connect(_look)
 
 
@@ -75,6 +84,9 @@ func _look() -> void:
 	m.mesh = Style.flame_mesh()
 	m.instance_count = maxi(1, sim.pos.size())
 	_flames.material_override = Style.fx("flame")
+	for h in _haze: # each fire needs its own strength
+		h.visible = false
+		h.material_override = Style.fx("haze").duplicate() if Style.real() else null
 	for p in pieces:
 		p.last = Vector3(-1, -1, -1)
 
@@ -109,6 +121,9 @@ func _word(text: String, p: Vector3) -> void:
 func _process(dt: float) -> void:
 	var m: MultiMesh = _flames.multimesh
 	var n: int = 0
+	var real: bool = Style.real()
+	var many: float = minf(1.0, 20.0 / maxf(1.0, _burning)) # big fires make bigger clouds, not more of them
+	_burning = 0.0
 	var centers: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO, Vector3.ZERO]
 	var sums: Array[float] = [0.0, 0.0, 0.0]
 	for i in sim.pos.size():
@@ -122,15 +137,30 @@ func _process(dt: float) -> void:
 			var a: int = sim.area[i] % 3
 			centers[a] += p * want
 			sums[a] += want
-			if randf() < dt * 1.5 * want:
+			_burning += want
+			if real:
+				if randf() < dt * 2.6 * want * many:
+					world.fx.puff("smoke", p + Vector3(randf_range(-0.3, 0.3), 0.9, randf_range(-0.3, 0.3)), Vector3(randf_range(-0.2, 0.5), 2.2, randf_range(-0.3, 0.3)), Fx.smoke_color(randf()), 1.0 + 0.5 * (1.0 - many))
+			elif randf() < dt * 1.5 * want:
 				world.fx.puff("smoke", p + Vector3(randf_range(-0.2, 0.2), 0.6, randf_range(-0.2, 0.2)), Vector3(randf_range(-0.3, 0.6), 1.5, randf_range(-0.3, 0.3)), Fx.smoke_color(randf()))
 			if randf() < dt * 0.35 * want:
 				world.fx.puff("spark", p + Vector3.UP * 0.4, Vector3(randf_range(-0.8, 1.0), randf_range(1.0, 2.5), randf_range(-0.8, 0.8)), Color(1.0, 0.7, 0.2))
+		if real:
+			var big: float = (0.35 + 0.75 * s) * (0.75 + 0.45 * _size[i]) * (1.25 - 0.25 * many)
+			m.set_instance_transform(n, Transform3D(Basis.IDENTITY, p + Vector3(0, -0.32, 0) + _shift[i]))
+			m.set_instance_custom_data(n, Color(s, _phase[i], big, 0))
+			n += 1
+			continue
 		var scale_: float = (0.2 + 0.8 * s) * _size[i]
 		m.set_instance_transform(n, Transform3D(Basis(Vector3.UP, _phase[i] * TAU).scaled(Vector3(scale_, scale_ * (0.75 + 0.5 * _phase[i]), scale_)), p + Vector3(0, -0.2, 0) + _shift[i]))
 		m.set_instance_custom_data(n, Color(s, _phase[i], 0, 0))
 		n += 1
 	m.visible_instance_count = n
+	if real:
+		for k in 3: # embers smoulder: thin, light smoke
+			var i: int = randi() % maxi(1, sim.pos.size())
+			if sim.glow[i] > 0.0 and sim.burn[i] <= 0.0 and randf() < dt * 20.0:
+				world.fx.puff("wisp", sim.pos[i] + Vector3.UP * 0.2, Vector3(0.1, 0.8, 0), Color(0.75, 0.76, 0.8))
 	for a in 3:
 		var l: OmniLight3D = _lights[a]
 		var e: float = minf(3.0, sums[a] * 0.35)
@@ -138,6 +168,10 @@ func _process(dt: float) -> void:
 			l.position = l.position.lerp(centers[a] / sums[a] + Vector3(0, 0.9, 0.6), 0.2)
 		l.light_energy = lerpf(l.light_energy, e * randf_range(0.85, 1.1), minf(1.0, dt * 9.0))
 		l.visible = l.light_energy > 0.02
+		_haze[a].visible = real and l.visible
+		if _haze[a].visible:
+			_haze[a].position = l.position + Vector3(0, 3.0, 0)
+			_haze[a].material_override.set_shader_parameter("power", minf(1.0, sums[a] * 0.06))
 		_sounds[a].volume_db = lerpf(_sounds[a].volume_db, linear_to_db(clampf(sums[a] / 14.0, 0.0001, 0.9)), 0.15)
 	# a quarter of the pieces each frame is enough
 	_turn = (_turn + 1) % 4

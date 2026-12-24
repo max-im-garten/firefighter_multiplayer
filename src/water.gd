@@ -14,6 +14,8 @@ var _size: PackedFloat32Array = []
 var _power: PackedFloat32Array = []
 var _by: PackedInt32Array = [] ## who holds the hose, they are not hit
 var _flow: PackedInt32Array = []
+var _real: bool = false
+var _seed: PackedFloat32Array = []
 var _query := PhysicsRayQueryParameters3D.new()
 
 
@@ -29,6 +31,7 @@ func _ready() -> void:
 
 
 func _look() -> void:
+	_real = Style.real()
 	multimesh.instance_count = 0
 	multimesh.mesh = Style.drop_mesh()
 	multimesh.instance_count = MAX
@@ -47,6 +50,7 @@ func drop(pos: Vector3, vel: Vector3, power: float, by: int, flow: int) -> void:
 	_power.append(power)
 	_by.append(by)
 	_flow.append(flow)
+	_seed.append(randf())
 	_size.append(randf_range(0.7, 1.25) * [0.05, 0.06, 0.075][clampi(flow, 0, 2)])
 
 
@@ -87,6 +91,13 @@ func _physics_process(dt: float) -> void:
 		var l: float = maxf(d.length(), 0.1)
 		var y: Vector3 = d / l
 		var x: Vector3 = y.cross(Vector3.RIGHT if absf(y.x) < 0.9 else Vector3.UP).normalized()
+		if _real: # long streaks that overlap, so that they become one jet
+			var age: float = LIFE - _t[k]
+			multimesh.set_instance_transform(k, Transform3D(Basis(x, y, x.cross(y)), _p[k]))
+			multimesh.set_instance_custom_data(k, Color(_seed[k], age, _size[k] * 0.85, l * 0.030 * minf(1.0, age * 6.0 + 0.3)))
+			if age > 0.15 and randf() < dt * 1.1:
+				world.fx.puff("mist", _p[k], d * 0.55, Color(0.9, 0.95, 1.0))
+			continue
 		var s: float = _size[k] * minf(1.0, (LIFE - _t[k]) * 9.0 + 0.35)
 		multimesh.set_instance_transform(k, Transform3D(Basis(x * s, y * s * (2.0 + l * 0.40), x.cross(y) * s), _p[k]))
 	multimesh.visible_instance_count = n
@@ -94,7 +105,7 @@ func _physics_process(dt: float) -> void:
 
 func _remove(i: int) -> void:
 	var l: int = _p.size() - 1
-	for a: Variant in [_p, _v, _t, _size, _power, _by, _flow]:
+	for a: Variant in [_p, _v, _t, _size, _power, _by, _flow, _seed]:
 		a[i] = a[l]
 	_p.resize(l)
 	_v.resize(l)
@@ -103,6 +114,7 @@ func _remove(i: int) -> void:
 	_power.resize(l)
 	_by.resize(l)
 	_flow.resize(l)
+	_seed.resize(l)
 
 
 func _land(i: int, hit: Dictionary, v: Vector3, host: bool) -> bool:
@@ -128,6 +140,10 @@ func _land(i: int, hit: Dictionary, v: Vector3, host: bool) -> bool:
 			hot = world.sim.heat_at(p) > 0.05
 		if hot and randf() < 0.22:
 			world.fx.puff("steam", p, Vector3(randf_range(-0.6, 0.6), 1.5, randf_range(-0.6, 0.6)), Color(0.93, 0.95, 1.0))
+	if hit.normal.y > 0.8:
+		world.puddles.wet(p, 0.03)
+	if _real and randf() < 0.5: # a cloud of fine spray where the jet hits
+		world.fx.puff("mist", p + hit.normal * 0.1, hit.normal * 1.4 + Vector3(randf_range(-1.2, 1.2), randf_range(0.2, 1.4), randf_range(-1.2, 1.2)), Color(0.95, 0.98, 1.0))
 	if randf() < 0.45:
 		var n: Vector3 = hit.normal
 		world.fx.puff("splash", p + n * 0.04, n * 1.6 + Vector3(randf_range(-1.6, 1.6), randf_range(0.6, 2.4), randf_range(-1.6, 1.6)), Color(0.62, 0.86, 1.0))

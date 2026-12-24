@@ -6,6 +6,7 @@ signal toast(text: String)
 
 var sim := FireSim.new()
 var fx := Fx.new()
+var puddles := Puddles.new()
 var view := FireView.new()
 var water := Water.new()
 var hoses := Hoses.new()
@@ -23,6 +24,7 @@ func _ready() -> void:
 	for n: Node in [view, water, hoses, people, player]:
 		n.set("world", self)
 	add_child(fx)
+	add_child(puddles)
 	add_child(view)
 	level = load("res://src/levels/hose.gd").new()
 	level.world = self

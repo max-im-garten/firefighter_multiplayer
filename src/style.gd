@@ -1,22 +1,24 @@
 extends Node
-## The four art styles. The level is the same in all of them; a style decides about materials, flames, water, smoke, sky, light and font.
+## The art styles. The level is the same in all of them; a style decides about materials, flames, water, smoke, sky, light and font.
 ## Every model part goes through dress(), so the style can change while you play (F4).
 
 signal changed
 
-enum { TOY, PIXEL, COMIC, CARD }
+enum { TOY, PIXEL, COMIC, CARD, REAL }
 
-const NAMES: Array[String] = ["Toy Box", "Pixel Storybook", "Comic", "Cardboard"]
+const NAMES: Array[String] = ["Toy Box", "Pixel Storybook", "Comic", "Cardboard", "Real Fire"]
 const ABOUT: Array[String] = [
 	"Shiny plastic toys on a sunny day.",
 	"The colours and big pixels of \"Drop Everything!\", now in 3D.",
 	"Ink lines, dots and sound words.",
 	"A stage made of painted boxes, paper flames and paper water.",
+	"A toy world, but fire, smoke and water look real.",
 ]
-const FONTS: Array[String] = ["fredoka-latin-600-normal", "pixelify-sans-latin-700-normal", "bangers-latin-400-normal", "patrick-hand-latin-400-normal"]
+const FONTS: Array[String] = ["fredoka-latin-600-normal", "pixelify-sans-latin-700-normal", "bangers-latin-400-normal", "patrick-hand-latin-400-normal", "fredoka-latin-600-normal"]
 const KINDS: Dictionary = {solid = 0, grass = 1, glow = 2, cloth = 3, metal = 4, burn = 5, road = 6, skin = 7}
 
 var cur: int = TOY
+var extra: bool = false ## realistic fire and water in the other styles, too
 var sun: DirectionalLight3D
 var env: Environment
 var _screen: ColorRect
@@ -25,10 +27,11 @@ var _ink: ShaderMaterial
 var _cache: Dictionary = {}
 var _fonts: Array[Font] = []
 var _fx: Dictionary = {}
+var _noise: Texture2D
 
 
 func _ready() -> void:
-	for n: String in ["toy", "pixel", "comic", "card"]:
+	for n: String in ["toy", "pixel", "comic", "card", "toy"]:
 		_surface.append(load("res://shaders/%s.gdshader" % n))
 	_ink = ShaderMaterial.new()
 	_ink.shader = load("res://shaders/ink.gdshader")
@@ -74,6 +77,25 @@ func _shader(file: String) -> ShaderMaterial:
 	return m
 
 
+## Are fire, smoke and water realistic at the moment?
+func real() -> bool:
+	return extra or cur == REAL
+
+
+## Cloudy noise for everything that is realistic
+func noise() -> Texture2D:
+	if not _noise:
+		var f := FastNoiseLite.new()
+		f.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+		f.frequency = 0.018
+		f.fractal_octaves = 5
+		f.seed = 7
+		var img: Image = f.get_seamless_image(256, 256)
+		img.generate_mipmaps()
+		_noise = ImageTexture.create_from_image(img)
+	return _noise
+
+
 func font() -> Font:
 	return _fonts[cur]
 
@@ -84,18 +106,18 @@ func use(style: int) -> void:
 	for n: Node in get_tree().get_nodes_in_group("styled"):
 		_paint(n)
 	for n: Node in get_tree().get_nodes_in_group("only"):
-		n.visible = cur in n.get_meta("only")
+		n.visible = _fits(n.get_meta("only"))
 	changed.emit()
 
 
 func _apply() -> void:
 	env.sky.sky_material.set_shader_parameter("look", cur)
 	_screen.visible = cur == PIXEL
-	env.glow_enabled = cur == TOY
-	env.glow_intensity = 0.5
-	env.glow_hdr_threshold = 1.1
+	env.glow_enabled = cur == TOY or real()
+	env.glow_intensity = 0.7 if real() else 0.5
+	env.glow_hdr_threshold = 0.95 if real() else 1.1
 	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
-	env.adjustment_enabled = cur == TOY or cur == CARD
+	env.adjustment_enabled = cur == TOY or cur == CARD or cur == REAL
 	env.adjustment_saturation = 1.12 if cur == TOY else 0.98
 	env.fog_enabled = cur != COMIC
 	env.fog_density = 0.0
@@ -110,6 +132,8 @@ func _apply() -> void:
 			_light(Vector3(-26, 58, 0), Color("ffb884"), 1.5, Color("9c8bd0"), 1.0, Color("5c2436"))
 		COMIC:
 			_light(Vector3(-48, 40, 0), Color.WHITE, 1.0, Color("a7a3d8"), 0.72, Color("bfe3f7"))
+		REAL:
+			_light(Vector3(-20, 126, 0), Color("ffc58c"), 1.25, Color("8ea6c8"), 0.62, Color("a99a90"))
 		CARD:
 			_light(Vector3(-58, -32, 0), Color("fff0d8"), 1.3, Color("d8cbb8"), 0.55, Color("a9c6c8"))
 
@@ -141,8 +165,13 @@ func recolor(m: GeometryInstance3D, color: Color) -> void:
 func only(n: Node3D, styles: Array) -> Node3D:
 	n.set_meta("only", styles)
 	n.add_to_group("only")
-	n.visible = cur in styles
+	n.visible = _fits(styles)
 	return n
+
+
+## The realistic look uses the models of the toy box
+func _fits(styles: Array) -> bool:
+	return cur in styles or (cur == REAL and TOY in styles)
 
 
 func _paint(m: GeometryInstance3D) -> void:
@@ -183,12 +212,24 @@ func tint(c: Color, _kind: String) -> Color:
 			return Color.from_hsv(c.h, minf(1.0, c.s * 1.15), minf(1.0, c.v * 1.12))
 		CARD:
 			return Color.from_hsv(c.h, c.s * 0.78, minf(1.0, c.v * 1.02))
+		REAL:
+			return Color.from_hsv(c.h, c.s * 0.80, c.v * 0.90)
 	return c
 
 
 ## Material for flames, puffs (smoke, steam, splashes) and water. what: "flame", "puff", "water"
 func fx(what: String) -> ShaderMaterial:
-	var key: String = "%d %s" % [cur, what]
+	var key: String = "%d %s %s" % [cur, what, real()]
+	if real():
+		if not _fx.has(key):
+			var r: ShaderMaterial = _shader(what if what in ["haze", "puddle"] else what + "_real")
+			r.set_shader_parameter("noise_tex", noise())
+			r.set_shader_parameter("sun_dir", sun.basis.z)
+			r.set_shader_parameter("sun_color", sun.light_color)
+			r.set_shader_parameter("sky_color", env.ambient_light_color.lerp(env.fog_light_color, 0.4))
+			r.render_priority = {haze = -3, puddle = -2, flame = -1, water = 1, puff = 2}[what] # drawn in this order
+			_fx[key] = r
+		return _fx[key]
 	if not _fx.has(key):
 		var m: ShaderMaterial = _shader(what)
 		m.set_shader_parameter("look", cur)
@@ -199,6 +240,8 @@ func fx(what: String) -> ShaderMaterial:
 
 
 func flame_mesh() -> Mesh:
+	if real():
+		return _card_mesh(1.15, 1.0, 1)
 	match cur:
 		TOY:
 			return Geo.lathe([Vector2(0.0, 0.0), Vector2(0.24, 0.08), Vector2(0.33, 0.3), Vector2(0.27, 0.62), Vector2(0.15, 1.02), Vector2(0.05, 1.4), Vector2(0.0, 1.6)], 9)
@@ -210,7 +253,7 @@ func flame_mesh() -> Mesh:
 
 
 func puff_mesh() -> Mesh:
-	if cur == PIXEL or cur == CARD:
+	if real() or cur == PIXEL or cur == CARD:
 		var q := QuadMesh.new()
 		q.size = Vector2(2, 2)
 		return q
@@ -218,6 +261,10 @@ func puff_mesh() -> Mesh:
 
 
 func drop_mesh() -> Mesh:
+	if real():
+		var q := QuadMesh.new()
+		q.size = Vector2(2, 2)
+		return q
 	match cur:
 		TOY:
 			return Geo.lathe([Vector2(0.0, -0.5), Vector2(0.6, -0.25), Vector2(0.6, 0.2), Vector2(0.0, 0.5)], 6)

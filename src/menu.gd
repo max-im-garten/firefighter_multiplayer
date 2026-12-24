@@ -116,6 +116,12 @@ func _style_row(v: VBoxContainer) -> void:
 			Settings.save(), Pal.SKY if k == Style.cur else Pal.NAVY)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		g.add_child(b)
+	if Style.cur != Style.REAL:
+		var r: Button = Ui.button("Real fire here, too: %s" % ("on" if Style.extra else "off"), func() -> void:
+			Style.extra = not Style.extra
+			Style.use(Style.cur)
+			Settings.save(), Pal.NAVY)
+		g.add_child(r)
 	v.add_child(g)
 
 

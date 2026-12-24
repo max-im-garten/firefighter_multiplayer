@@ -28,4 +28,4 @@ Run agents at the same time when their tasks do not touch the same files. Give e
 
 ## Checking
 
-`tools/check.sh` runs all tests without a window. `tools/shots.sh` takes pictures of all styles. `tools/build.sh` makes the Linux build in `dist/`.
+`tools/check.sh` runs all tests without a window. `tools/shots.sh` takes pictures of all styles (add a third word `real` for realistic fire in the drawn styles). `tools/build.sh` makes the Linux build in `dist/`.

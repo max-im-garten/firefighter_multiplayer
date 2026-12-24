@@ -15,6 +15,8 @@ func _ready() -> void:
 		var kv: PackedStringArray = a.trim_prefix("--").split("=", true, 1)
 		args[kv[0]] = kv[1] if kv.size() > 1 else ""
 	Settings.load_all()
+	if args.has("real"):
+		Style.extra = true
 	if args.has("style"):
 		Style.use(int(args.style))
 	Settings.apply()

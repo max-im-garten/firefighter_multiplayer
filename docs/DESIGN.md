@@ -26,6 +26,15 @@ Working title: **Hold the Hose!** Godot 4.8, GDScript.
 | `src/net.gd` | Hosting, joining, finding games in the local network (`Net`) |
 | `src/fire_sim.gd`, `src/fire_view.gd` | Rules of the fire, and how it looks |
 | `src/water.gd`, `src/hoses.gd`, `src/rope.gd` | Drops, hoses with two ends, the hose on the ground |
-| `src/player.gd`, `src/crew.gd` | You, and the other players |
+| `src/player.gd`, `src/people.gd` | You, and the other players |
 | `src/level.gd`, `src/levels/*.gd` | What all levels share, and the levels |
 | `src/hud.gd`, `src/menu.gd`, `src/tuning.gd` | Texts on the screen, menus, tuning panel |
+
+## Two ways to draw fire and water
+
+The rules of fire and water are the same everywhere; only the picture changes (`Style.real()` says which one is used).
+
+- **Drawn** (Toy Box, Pixel Storybook, Comic, Cardboard): solid little shapes, one per flame, puff and drop.
+- **Realistic** (the look "Real Fire", or any other look with "Real fire here, too" in the menu): soft pictures made from moving noise in `shaders/*_real.gdshader`. Flames overlap and melt together, smoke is lit by sun and fire and sorted from back to front (`src/fx.gd`), the jet is made of long streaks that tear apart, `src/puddles.gd` makes the ground wet, `shaders/haze.gdshader` makes the air shimmer.
+
+What a cloud does (life, size, wind) stands in the table `REAL` in `src/fx.gd`.
