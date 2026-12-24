@@ -2,7 +2,7 @@
 
 A silly first-person party game about a volunteer fire brigade, for a few friends in one team. Sister game of "Drop Everything!". Linux for now.
 
-![The look "Real Fire"](docs/mockups/shed_4.jpg)
+![The burning shed](docs/shed.jpg)
 
 ## Play
 
@@ -21,7 +21,7 @@ Unpack `hold-the-hose-linux.tar.gz` and start `hold-the-hose.x86_64`. Nothing to
 | Water strength | mouse wheel or R |
 | Let the hose fall | Q |
 | Shout | G |
-| Next art style, tuning panel | F4, F3 |
+| Tuning panel for fire and water | F3 |
 
 A controller works, too.
 

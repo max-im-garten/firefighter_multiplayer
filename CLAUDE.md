@@ -1,6 +1,6 @@
 # Working on this project
 
-A 3D first-person multiplayer party game about a volunteer fire brigade. Sister game of "Drop Everything!" (`max-im-garten/firefighter_game`): same town, same people, same equipment, same feeling. Funny, not serious. Low fidelity is fine.
+A 3D first-person multiplayer party game about a volunteer fire brigade. Sister game of "Drop Everything!" (`max-im-garten/firefighter_game`): same town, same people, same equipment, same feeling. Funny, not serious. The world is low fidelity toys; fire, smoke and water look realistic. One look only, no switchable art styles.
 
 ## Platform: Linux first
 
@@ -28,4 +28,4 @@ Run agents at the same time when their tasks do not touch the same files. Give e
 
 ## Checking
 
-`tools/check.sh` runs all tests without a window. `tools/shots.sh` takes pictures of all styles (add a third word `real` for realistic fire in the drawn styles). `tools/build.sh` makes the Linux build in `dist/`.
+`tools/check.sh` runs all tests without a window. `tools/shots.sh` takes pictures. `tools/build.sh` makes the Linux build in `dist/`.

@@ -1,5 +1,5 @@
 shader_type spatial;
-// Toy Box: shiny plastic
+// Everything solid: shiny toy plastic that can get wet, burn black and glow
 #include "common.gdshaderinc"
 varying vec3 wp;
 void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }

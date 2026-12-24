@@ -28,9 +28,6 @@ var mates: Dictionary = {} ## peer id -> Mate
 
 func _ready() -> void:
 	Net.crew_changed.connect(_sync)
-	Style.changed.connect(func() -> void:
-		for m: Mate in mates.values():
-			_label_look(m.label))
 
 
 func _sync() -> void:
@@ -51,7 +48,8 @@ func _sync() -> void:
 		m.body = person_body(self, "peer", id)
 		m.label = Label3D.new()
 		m.label.text = who.name
-		_label_look(m.label)
+		m.label.font = Style.font()
+		m.label.font_size = 48
 		m.label.outline_size = 16
 		m.label.outline_modulate = Pal.BLACK
 		m.label.pixel_size = 0.004
@@ -60,12 +58,6 @@ func _sync() -> void:
 		m.figure.add_child(m.label)
 		m.sizzle = Snd.loop("bum", m.figure)
 		mates[id] = m
-
-
-## Big pixels need big letters
-func _label_look(l: Label3D) -> void:
-	l.font = Style.font()
-	l.font_size = 84 if Style.cur == Style.PIXEL else 48
 
 
 ## Something the water can hit

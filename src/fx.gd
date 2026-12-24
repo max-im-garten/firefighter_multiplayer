@@ -1,22 +1,11 @@
 class_name Fx
 extends MultiMeshInstance3D
-## Smoke, steam, splashes, sparks and ash: one pool of puffs for everything. In the drawn styles they shrink at the end
-## of their life and nothing is see-through; in the realistic look they are soft clouds that grow, sorted from back to front.
+## Smoke, steam, spray, sparks and ash: one pool of soft little pictures for everything, drawn from back to front
 
 const MAX: int = 1500
-## life, size at the start, size in the middle, pull (up is positive), slows down
+## life, size at the start, size at the end, pull (up is positive), slows down,
+## look = what the shader draws, lit = how much the fire shines on it, wind = how much it drifts
 const KINDS: Dictionary = {
-	smoke = {life = 2.6, a = 0.16, b = 0.5, pull = 1.2, drag = 1.2, glow = 0.0},
-	steam = {life = 0.9, a = 0.08, b = 0.26, pull = 1.6, drag = 2.0, glow = 0.25},
-	splash = {life = 0.32, a = 0.05, b = 0.035, pull = -9.0, drag = 0.0, glow = 0.1},
-	spark = {life = 1.1, a = 0.035, b = 0.03, pull = 0.8, drag = 0.6, glow = 1.6},
-	ash = {life = 1.2, a = 0.07, b = 0.05, pull = -5.0, drag = 0.5, glow = 0.0},
-	dust = {life = 0.5, a = 0.05, b = 0.14, pull = 0.4, drag = 3.0, glow = 0.0},
-	wisp = {life = 1.4, a = 0.05, b = 0.15, pull = 0.8, drag = 1.0, glow = 0.0},
-	mist = {life = 0.4, a = 0.03, b = 0.03, pull = -2.0, drag = 1.0, glow = 0.1},
-}
-## The same for the realistic look. look = what the shader draws, lit = how much the fire shines on it, wind = how much it drifts
-const REAL: Dictionary = {
 	smoke = {life = 8.0, a = 0.35, b = 3.3, pull = 0.62, drag = 0.26, look = 0, lit = 1.0, wind = 0.5},
 	steam = {life = 2.2, a = 0.18, b = 1.05, pull = 0.9, drag = 1.3, look = 1, lit = 0.15, wind = 0.6},
 	splash = {life = 0.55, a = 0.12, b = 0.55, pull = -7.0, drag = 1.5, look = 2, lit = 0.0, wind = 0.1},
@@ -34,7 +23,6 @@ var _k: Array[Dictionary] = []
 var _s: PackedFloat32Array = []
 var _c: PackedColorArray = []
 var _seed: PackedFloat32Array = []
-var _real: bool = false
 var _next: int = 0
 var _top: int = 0 ## none used above this
 
@@ -44,6 +32,10 @@ func _ready() -> void:
 	multimesh.transform_format = MultiMesh.TRANSFORM_3D
 	multimesh.use_colors = true
 	multimesh.use_custom_data = true
+	multimesh.mesh = Style.picture_mesh()
+	multimesh.instance_count = MAX
+	multimesh.visible_instance_count = 0
+	material_override = Style.fx("puff")
 	custom_aabb = AABB(Vector3(-60, -5, -60), Vector3(120, 60, 120))
 	cast_shadow = SHADOW_CASTING_SETTING_OFF
 	_p.resize(MAX)
@@ -54,21 +46,6 @@ func _ready() -> void:
 	_seed.resize(MAX)
 	for i in MAX:
 		_k.append(KINDS.smoke)
-	Style.changed.connect(_look)
-	_look()
-
-
-func _look() -> void:
-	_real = Style.real()
-	_top = 0
-	_next = 0
-	multimesh.instance_count = 0
-	multimesh.mesh = Style.puff_mesh()
-	multimesh.instance_count = MAX
-	multimesh.visible_instance_count = 0
-	material_override = Style.fx("puff")
-	for i in MAX:
-		_t[i] = 0.0
 
 
 func puff(kind: String, pos: Vector3, vel: Vector3, color: Color, size: float = 1.0) -> void:
@@ -77,15 +54,11 @@ func puff(kind: String, pos: Vector3, vel: Vector3, color: Color, size: float = 
 	_top = maxi(_top, i + 1)
 	_p[i] = pos
 	_v[i] = vel
-	_k[i] = (REAL if _real else KINDS)[kind]
+	_k[i] = KINDS[kind]
 	_t[i] = _k[i].life * randf_range(0.75, 1.15)
 	_s[i] = size
-	if _real: # colour and picture are set every frame, in the order of the distance
-		_c[i] = color
-		_seed[i] = randf()
-		return
-	multimesh.set_instance_color(i, color)
-	multimesh.set_instance_custom_data(i, Color(_k[i].glow, randf(), 0, 0))
+	_c[i] = color
+	_seed[i] = randf()
 
 
 func burst(kind: String, pos: Vector3, n: int, speed: float, color: Color, size: float = 1.0) -> void:
@@ -93,47 +66,11 @@ func burst(kind: String, pos: Vector3, n: int, speed: float, color: Color, size:
 		puff(kind, pos, Vector3(randf_range(-1, 1), randf_range(0.1, 1.2), randf_range(-1, 1)) * speed, color, size * randf_range(0.7, 1.3))
 
 
-## Smoke has a colour of its own in each style
 static func smoke_color(dark: float) -> Color:
-	if Style.real():
-		return Color(0.72, 0.66, 0.61).lerp(Color(0.27, 0.24, 0.23), dark)
-	match Style.cur:
-		Style.PIXEL:
-			return Pal.SLATE.lerp(Pal.BLACK, dark)
-		Style.COMIC:
-			return Color("8a86a8").lerp(Color("3d3a57"), dark)
-		Style.CARD:
-			return Color("9a9288").lerp(Color("4d463f"), dark)
-	return Color("8f8f9c").lerp(Color("35333d"), dark)
+	return Color(0.72, 0.66, 0.61).lerp(Color(0.27, 0.24, 0.23), dark)
 
 
 func _process(dt: float) -> void:
-	if _real:
-		_show_real(dt)
-		return
-	var used: int = 0
-	for i in _top:
-		if _t[i] <= 0.0:
-			if _t[i] > -1.0:
-				_t[i] = -1.0
-				multimesh.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), Vector3(0, -50, 0)))
-			continue
-		used = i + 1
-		_t[i] -= dt
-		var k: Dictionary = _k[i]
-		var age: float = 1.0 - clampf(_t[i] / k.life, 0.0, 1.0)
-		var v: Vector3 = _v[i]
-		v.y += k.pull * dt
-		v *= maxf(0.0, 1.0 - k.drag * dt)
-		_v[i] = v
-		_p[i] += v * dt
-		var s: float = lerpf(k.a, k.b, minf(1.0, age * 2.0)) * _s[i] * clampf((1.0 - age) * 3.5, 0.01, 1.0)
-		multimesh.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * s), _p[i]))
-	_top = used
-	multimesh.visible_instance_count = used
-
-
-func _show_real(dt: float) -> void:
 	var cam: Camera3D = get_viewport().get_camera_3d()
 	if not cam:
 		return

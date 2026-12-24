@@ -1,5 +1,5 @@
 extends "res://tests/shots.gd"
-## Takes a short film as single pictures: --out=folder --part=shed|side|team --looks=4 --len=100
+## Takes a short film as single pictures: --out=folder --part=shed|side|team --len=100
 
 func run() -> void:
 	w = main.world
@@ -11,7 +11,6 @@ func run() -> void:
 	Net.solo()
 	main.menu.show_page("")
 	w.player.bot = func(_p: Player, _dt: float) -> void: pass
-	Style.use(int(main.args.get("looks", "4")))
 	await wait(5)
 	w.level.now = 5
 	for a in 4:

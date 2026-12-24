@@ -82,13 +82,8 @@ func _ready() -> void:
 	_black.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_black.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(_black)
-	Style.changed.connect(_look)
-	_look()
-	world.toast.connect(toast)
-
-
-func _look() -> void:
 	_root.theme = Ui.theme()
+	world.toast.connect(toast)
 
 
 func _put(c: Control, preset: int, offset: Vector2) -> void:
@@ -149,7 +144,7 @@ func _process(dt: float) -> void:
 			_keys.text += "\nhold %s  lay it down" % Keys.label("use")
 	else:
 		_flow.text = "You hold on tight" if p.brace else ""
-		_keys.text = Keys.fill("{move}  walk    {sprint}  run    {jump}  jump\n{shout}  shout    {style}  art style    {tuning}  tuning")
+		_keys.text = Keys.fill("{move}  walk    {sprint}  run    {jump}  jump\n{shout}  shout    {tuning}  tuning")
 	_tank.value = world.hoses.tank
 	var names: PackedStringArray = []
 	if Net.crew.size() > 1:

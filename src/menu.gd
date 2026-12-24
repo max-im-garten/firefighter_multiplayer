@@ -1,6 +1,6 @@
 class_name Menu
 extends CanvasLayer
-## Title screen and pause menu. The yard behind it is the real level, so that a new art style shows at once.
+## Title screen and pause menu. The yard behind it is the real level.
 
 const ROOKIES: Array[String] = ["Soggy", "Sparky", "Splash", "Biscuit", "Puddle", "Smokey", "Drippy", "Toast", "Hosey", "Pancake"]
 
@@ -26,7 +26,6 @@ func _ready() -> void:
 		show_page("title")
 		_note.text = why)
 	Net.found.connect(_list_games)
-	Style.changed.connect(_build)
 
 
 func _build() -> void:
@@ -90,7 +89,6 @@ func _title_page() -> void:
 	_games = VBoxContainer.new()
 	v.add_child(_games)
 	_list_games(Net.games)
-	_style_row(v)
 	v.add_child(Ui.row([Ui.button("Options", func() -> void: show_page("options")), Ui.button("Quit", func() -> void:
 		Settings.save()
 		get_tree().quit())]))
@@ -106,25 +104,6 @@ func _paint_figure() -> void:
 	_figure.add_theme_color_override("font_color", Pal.BLACK)
 
 
-func _style_row(v: VBoxContainer) -> void:
-	v.add_child(Ui.text("Art style: %s" % Style.ABOUT[Style.cur], 14, Pal.SILVER))
-	var g := GridContainer.new()
-	g.columns = 2
-	for k in Style.NAMES.size():
-		var b: Button = Ui.button(Style.NAMES[k], func() -> void:
-			Style.use(k)
-			Settings.save(), Pal.SKY if k == Style.cur else Pal.NAVY)
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		g.add_child(b)
-	if Style.cur != Style.REAL:
-		var r: Button = Ui.button("Real fire here, too: %s" % ("on" if Style.extra else "off"), func() -> void:
-			Style.extra = not Style.extra
-			Style.use(Style.cur)
-			Settings.save(), Pal.NAVY)
-		g.add_child(r)
-	v.add_child(g)
-
-
 func _options_page() -> void:
 	var v: VBoxContainer = _new_page("options")
 	v.add_child(Ui.text("Options", 40, Pal.YELLOW))
@@ -136,7 +115,6 @@ func _options_page() -> void:
 		Settings.full = not Settings.full
 		Settings.apply()
 		_build()))
-	_style_row(v)
 	v.add_child(Ui.button("Back", func() -> void:
 		Settings.save()
 		show_page("pause" if Net.playing else "title"), Pal.RED))

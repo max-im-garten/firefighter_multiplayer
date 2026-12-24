@@ -14,5 +14,5 @@ Start: double-click hold-the-hose.x86_64, or in a terminal: ./hold-the-hose.x86_
 Playing together: one player chooses "Host a game". In the same network the game shows up in everybody's list.
 Over the internet the host has to forward port 24680 (UDP) in the router, and the friends type the address.
 T
-cp -r assets/fonts/*LICENSE* assets/fonts/*OFL* dist/hold-the-hose/ 
+cp assets/fonts/*LICENSE.txt assets/*LICENSE.txt dist/hold-the-hose/
 tar -C dist -czf dist/hold-the-hose-linux.tar.gz hold-the-hose && ls -la dist dist/hold-the-hose

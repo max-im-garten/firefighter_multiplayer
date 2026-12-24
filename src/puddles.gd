@@ -1,6 +1,6 @@
 class_name Puddles
 extends MultiMeshInstance3D
-## Wet patches and puddles on the ground where water lands. Only for the eye, only in the realistic look.
+## Wet patches and puddles on the ground where water lands. Only for the eye.
 
 const MAX: int = 160
 const GRID: float = 0.9
@@ -21,18 +21,10 @@ func _ready() -> void:
 	multimesh.mesh = q
 	multimesh.instance_count = MAX
 	multimesh.visible_instance_count = 0
-	Style.changed.connect(_look)
-	_look()
-
-
-func _look() -> void:
-	visible = Style.real()
-	material_override = Style.fx("puddle") if visible else null
+	material_override = Style.fx("puddle")
 
 
 func wet(p: Vector3, amount: float) -> void:
-	if not visible:
-		return
 	var key := Vector3i((p / GRID).round())
 	if not _at.has(key):
 		if _p.size() >= MAX:
@@ -45,7 +37,7 @@ func wet(p: Vector3, amount: float) -> void:
 
 func _process(dt: float) -> void:
 	_wait -= dt
-	if not visible or _wait > 0.0:
+	if _wait > 0.0:
 		return
 	_wait = 0.1
 	for i in _p.size(): # dries slowly

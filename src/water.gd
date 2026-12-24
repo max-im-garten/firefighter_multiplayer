@@ -14,7 +14,6 @@ var _size: PackedFloat32Array = []
 var _power: PackedFloat32Array = []
 var _by: PackedInt32Array = [] ## who holds the hose, they are not hit
 var _flow: PackedInt32Array = []
-var _real: bool = false
 var _seed: PackedFloat32Array = []
 var _query := PhysicsRayQueryParameters3D.new()
 
@@ -26,17 +25,8 @@ func _ready() -> void:
 	custom_aabb = AABB(Vector3(-60, -5, -60), Vector3(120, 60, 120))
 	cast_shadow = SHADOW_CASTING_SETTING_OFF
 	_query.collision_mask = 7
-	Style.changed.connect(_look)
-	_look()
-
-
-func _look() -> void:
-	_real = Style.real()
-	multimesh.instance_count = 0
-	multimesh.mesh = Style.drop_mesh()
+	multimesh.mesh = Style.picture_mesh()
 	multimesh.instance_count = MAX
-	for i in MAX:
-		multimesh.set_instance_custom_data(i, Color(randf(), 0, 0, 0))
 	multimesh.visible_instance_count = 0
 	material_override = Style.fx("water")
 
@@ -86,20 +76,16 @@ func _physics_process(dt: float) -> void:
 			_p[i] = b
 			i += 1
 	var n: int = _p.size()
-	for k in n: # drops are stretched along their way
+	for k in n: # long streaks along their way that overlap, so that they become one jet
 		var d: Vector3 = _v[k]
 		var l: float = maxf(d.length(), 0.1)
 		var y: Vector3 = d / l
 		var x: Vector3 = y.cross(Vector3.RIGHT if absf(y.x) < 0.9 else Vector3.UP).normalized()
-		if _real: # long streaks that overlap, so that they become one jet
-			var age: float = LIFE - _t[k]
-			multimesh.set_instance_transform(k, Transform3D(Basis(x, y, x.cross(y)), _p[k]))
-			multimesh.set_instance_custom_data(k, Color(_seed[k], age, _size[k] * 0.85, l * 0.030 * minf(1.0, age * 6.0 + 0.3)))
-			if age > 0.15 and randf() < dt * 1.1:
-				world.fx.puff("mist", _p[k], d * 0.55, Color(0.9, 0.95, 1.0))
-			continue
-		var s: float = _size[k] * minf(1.0, (LIFE - _t[k]) * 9.0 + 0.35)
-		multimesh.set_instance_transform(k, Transform3D(Basis(x * s, y * s * (2.0 + l * 0.40), x.cross(y) * s), _p[k]))
+		var age: float = LIFE - _t[k]
+		multimesh.set_instance_transform(k, Transform3D(Basis(x, y, x.cross(y)), _p[k]))
+		multimesh.set_instance_custom_data(k, Color(_seed[k], age, _size[k] * 0.85, l * 0.030 * minf(1.0, age * 6.0 + 0.3)))
+		if age > 0.15 and randf() < dt * 1.1:
+			world.fx.puff("mist", _p[k], d * 0.55, Color(0.9, 0.95, 1.0))
 	multimesh.visible_instance_count = n
 
 
@@ -142,7 +128,7 @@ func _land(i: int, hit: Dictionary, v: Vector3, host: bool) -> bool:
 			world.fx.puff("steam", p, Vector3(randf_range(-0.6, 0.6), 1.5, randf_range(-0.6, 0.6)), Color(0.93, 0.95, 1.0))
 	if hit.normal.y > 0.8:
 		world.puddles.wet(p, 0.03)
-	if _real and randf() < 0.5: # a cloud of fine spray where the jet hits
+	if randf() < 0.5: # a cloud of fine spray where the jet hits
 		world.fx.puff("mist", p + hit.normal * 0.1, hit.normal * 1.4 + Vector3(randf_range(-1.2, 1.2), randf_range(0.2, 1.4), randf_range(-1.2, 1.2)), Color(0.95, 0.98, 1.0))
 	if randf() < 0.45:
 		var n: Vector3 = hit.normal

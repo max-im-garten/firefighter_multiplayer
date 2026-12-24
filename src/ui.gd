@@ -1,5 +1,5 @@
 class_name Ui
-## Shared look of menus and texts: big, rounded, readable on every background. The font follows the art style.
+## Shared look of menus and texts: big, rounded, readable on every background.
 
 static func theme() -> Theme:
 	var t := Theme.new()
@@ -22,7 +22,7 @@ static func panel(color: Color, x: float, y: float, border: Color = Pal.BLACK) -
 	b.bg_color = color
 	b.border_color = border
 	b.set_border_width_all(3)
-	b.set_corner_radius_all(0 if Style.cur == Style.PIXEL or Style.cur == Style.COMIC else 10)
+	b.set_corner_radius_all(10)
 	b.content_margin_left = x
 	b.content_margin_right = x
 	b.content_margin_top = y

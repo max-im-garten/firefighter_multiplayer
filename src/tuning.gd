@@ -60,7 +60,6 @@ func _ready() -> void:
 		DisplayServer.clipboard_set(Tune.as_text())
 		_info.text = "Copied. Paste it into the chat with Claude.")]))
 	Tune.changed.connect(_show)
-	Style.changed.connect(func() -> void: _box.theme = Ui.theme())
 	_box.theme = Ui.theme()
 	_show()
 

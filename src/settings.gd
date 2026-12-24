@@ -17,8 +17,6 @@ static func load_all() -> void:
 	full = c.get_value("options", "full", false)
 	address = c.get_value("options", "address", "")
 	Net.me = Net._clean(c.get_value("me", "who", Net.me))
-	Style.extra = c.get_value("options", "real", false)
-	Style.use(c.get_value("options", "style", 0))
 
 
 static func save() -> void:
@@ -27,8 +25,6 @@ static func save() -> void:
 	c.set_value("options", "volume", volume)
 	c.set_value("options", "full", full)
 	c.set_value("options", "address", address)
-	c.set_value("options", "style", Style.cur)
-	c.set_value("options", "real", Style.extra)
 	c.set_value("me", "who", Net.me)
 	c.save(FILE)
 

@@ -15,10 +15,6 @@ func _ready() -> void:
 		var kv: PackedStringArray = a.trim_prefix("--").split("=", true, 1)
 		args[kv[0]] = kv[1] if kv.size() > 1 else ""
 	Settings.load_all()
-	if args.has("real"):
-		Style.extra = true
-	if args.has("style"):
-		Style.use(int(args.style))
 	Settings.apply()
 	world = World.new()
 	world.name = "World"
@@ -30,8 +26,6 @@ func _ready() -> void:
 	for n: CanvasLayer in [hud, menu, tuning]:
 		n.set("world", world)
 		add_child(n)
-	Style.changed.connect(_fonts)
-	_fonts()
 	Net.started.connect(func() -> void: world.player.cam.make_current())
 	Net.stopped.connect(func(_why: String) -> void:
 		_orbit.make_current()
@@ -48,11 +42,6 @@ func _ready() -> void:
 		add_child(t)
 
 
-func _fonts() -> void:
-	for l: Node in get_tree().get_nodes_in_group("styled_label"):
-		l.font = Style.font()
-
-
 func _process(dt: float) -> void:
 	_time += dt
 	_orbit.position = Vector3(sin(_time * 0.05 - 0.55) * 15.0 + 2.0, 5.0, 12.0 - cos(_time * 0.05) * 2.0)
@@ -66,10 +55,7 @@ func _process(dt: float) -> void:
 
 
 func _input(e: InputEvent) -> void:
-	if e.is_action_pressed("style"):
-		Style.use(Style.cur + 1)
-		world.toast.emit("Art style: %s" % Style.NAMES[Style.cur])
-	elif e.is_action_pressed("tuning") and Net.playing:
+	if e.is_action_pressed("tuning") and Net.playing:
 		tuning.toggle()
 	elif e.is_action_pressed("menu") and Net.playing:
 		if tuning.open:

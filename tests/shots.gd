@@ -1,5 +1,5 @@
 extends Node
-## Takes pictures: --out=folder --looks=0,1,2,3 --views=shed,team,towers,first
+## Takes pictures: --out=folder --views=title,shed,team,towers,fire,jet,puddle
 ## The other players are pretend ones.
 var main: Node
 var w: World
@@ -52,16 +52,20 @@ func run() -> void:
 	cam.fov = 62.0
 	add_child(cam)
 	var views: PackedStringArray = main.args.get("views", "title,shed,team,towers").split(",")
-	var looks: PackedStringArray = main.args.get("looks", "0,1,2,3").split(",")
 	if "title" in views:
-		for s: String in looks:
-			Style.use(int(s))
-			await wait(8)
-			save(out, "title", s)
+		await wait(8)
+		save(out, "title")
 	Net.solo()
 	main.menu.show_page("")
 	w.player.bot = func(_p: Player, _dt: float) -> void: pass
-	await wait(3)
+	await wait(30)
+	if "start" in views:
+		save(out, "start")
+	if "tuning" in views:
+		main.tuning.toggle()
+		await wait(5)
+		save(out, "tuning")
+		main.tuning.toggle()
 	w.level.now = 5
 	for a in 4:
 		w.level.light(a)
@@ -77,7 +81,7 @@ func run() -> void:
 	mate(3, "Toast", 3, 0, Vector3(9.4, 0, -1.4), Vector3(4, 1.4, 6), People.BURNING, 0, 6.0)
 	await wait(30)
 	for v: String in views:
-		if v == "title":
+		if v in ["title", "start", "tuning"]:
 			continue
 		if v == "team": # three people hold one hose with full water
 			w.player.global_position = Vector3(-14, 0.05, 14)
@@ -104,16 +108,12 @@ func run() -> void:
 			hose(0, Net.id(), 2)
 			w.player.cam.make_current()
 			bare()
-			await wait(120)
-			print("puddles ", w.puddles._p.size(), " ", w.puddles._p.slice(0, 3), w.puddles._n.slice(0, 5))
 		elif v == "shed":
 			w.player.cam.make_current()
-		for s: String in looks:
-			Style.use(int(s))
-			await wait(int(main.args.get("wait", "9")))
-			save(out, v, s)
+		await wait(int(main.args.get("wait", "100")))
+		save(out, v)
 	get_tree().quit()
 
-func save(out: String, v: String, s: String) -> void:
-	get_viewport().get_texture().get_image().save_png("%s/%s_%s%s.png" % [out, v, s, "r" if Style.extra else ""])
-	print(v, " ", s)
+func save(out: String, v: String) -> void:
+	get_viewport().get_texture().get_image().save_png("%s/%s.png" % [out, v])
+	print(v)

@@ -104,15 +104,6 @@ static func lathe(profile: PackedVector2Array, sides: int = 10) -> ArrayMesh:
 	return _mesh(v, n, idx, c, uv, uv2)
 
 
-## plain = without corner colours, for meshes that get their colour from a MultiMesh
-static func plain(m: ArrayMesh) -> ArrayMesh:
-	var a: Array = m.surface_get_arrays(0)
-	a[Mesh.ARRAY_COLOR] = null
-	var out := ArrayMesh.new()
-	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
-	return out
-
-
 static func ball(r: float, sides: int = 12) -> ArrayMesh:
 	var p: PackedVector2Array = []
 	var rows: int = maxi(4, sides / 2)

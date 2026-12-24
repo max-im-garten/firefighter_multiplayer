@@ -148,7 +148,6 @@ static func _label(parent: Node3D, text: String, pos: Vector3, size: int, pixel:
 	l.modulate = color
 	l.outline_size = 0
 	l.position = pos
-	l.add_to_group("styled_label")
 	parent.add_child(l)
 	return l
 
@@ -392,7 +391,7 @@ static func house(parent: Node3D, pos: Vector3, yaw: float, wall: Color, roof: C
 	return h
 
 
-## A tree, about 3.5 m high at size 1. Looks different in every style
+## A tree, about 3.5 m high at size 1.
 static func tree(parent: Node3D, pos: Vector3, size: float = 1.0) -> Node3D:
 	var t: Node3D = _root(parent, pos)
 	t.scale = Vector3.ONE * size
@@ -401,40 +400,13 @@ static func tree(parent: Node3D, pos: Vector3, size: float = 1.0) -> Node3D:
 	trunk.add(Geo.tube(0.34, 0.22, 0.18, 8), Pal.DBROWN, Vector3(0, 0.09, 0))
 	trunk.build(t)
 	var b := Bag.new()
-	var toy: Node3D = Style.only(_root(t, Vector3.ZERO), [Style.TOY])
 	b.add(Geo.ball(1.05, 16), Pal.GREEN, Vector3(0, 2.3, 0), "grass")
 	b.add(Geo.ball(0.72, 14), Pal.LIME, Vector3(-0.62, 2.85, 0.25), "grass")
 	b.add(Geo.ball(0.68, 14), Pal.GREEN, Vector3(0.72, 2.7, -0.15), "grass")
 	b.add(Geo.ball(0.66, 14), Pal.LIME, Vector3(0.18, 3.25, 0.05), "grass")
 	for p: Vector3 in [Vector3(-0.7, 2.25, 0.82), Vector3(0.5, 2.0, 0.93), Vector3(0.95, 2.75, 0.43), Vector3(-0.3, 3.0, 0.9)]:
 		b.add(Geo.ball(0.11, 8), Pal.RED, p)
-	b.build(toy)
-	var pix: Node3D = Style.only(_root(t, Vector3.ZERO), [Style.PIXEL])
-	for c: Array in [[Vector3(0, 2.05, 0), Vector3(2.1, 1.0, 2.1), Pal.DGREEN], [Vector3(-0.2, 2.85, 0.15), Vector3(1.6, 0.65, 1.6), Pal.GREEN],
-			[Vector3(0.15, 3.4, -0.1), Vector3(0.9, 0.5, 0.9), Pal.LIME], [Vector3(1.0, 2.6, 0.4), Vector3(0.6, 0.6, 0.6), Pal.GREEN], [Vector3(-1.05, 2.3, -0.3), Vector3(0.5, 0.5, 0.5), Pal.GREEN]]:
-		b.box(c[1], c[2], c[0], "solid", Vector3.ZERO, 0.0)
-	b.build(pix)
-	var com: Node3D = Style.only(_root(t, Vector3.ZERO), [Style.COMIC])
-	b.add(Geo.ball(1.15, 7), Pal.GREEN, Vector3(0, 2.4, 0), "solid", Vector3(0.2, 0.3, 0.1))
-	b.add(Geo.ball(0.78, 5), Pal.LIME, Vector3(-0.6, 3.0, 0.3), "solid", Vector3(0.3, 0.2, 0.3))
-	b.add(Geo.ball(0.7, 5), Pal.LIME, Vector3(0.75, 2.75, 0.1), "solid", Vector3(-0.2, 0.9, -0.2))
-	b.add(Geo.ball(0.6, 5), Pal.GREEN, Vector3(0.1, 3.4, -0.2), "solid", Vector3(0.1, 0.5, 0.2))
-	b.build(com)
-	var card: Node3D = Style.only(_root(t, Vector3.ZERO), [Style.CARD])
-	# two cut-out crowns that cross each other, like stage scenery
-	var leaf: PackedVector2Array = []
-	for k in 14:
-		leaf.append(Vector2.from_angle(TAU * k / 14))
-	for turn: float in [0.25, 0.25 + PI / 2]:
-		var basis := Basis(Vector3.UP, turn)
-		var k: int = 0
-		for p: Vector3 in [Vector3(0, 2.3, 0.92), Vector3(-0.6, 2.05, 0.66), Vector3(0.62, 2.15, 0.68), Vector3(-0.42, 2.92, 0.62), Vector3(0.45, 2.88, 0.66), Vector3(0.02, 3.3, 0.52)]:
-			b.add(slab(leaf, 0.09), Pal.GREEN, basis * Vector3(p.x, p.y, (k - 2.5) * 0.008), "solid", Vector3(0, turn, 0), Vector3(p.z, p.z, 1))
-			k += 1
-		for p: Vector2 in [Vector2(-0.6, 2.2), Vector2(0.55, 2.55), Vector2(-0.25, 3.0)]:
-			for z: float in [-0.08, 0.08]:
-				b.add(Geo.tube(0.13, 0.13, 0.02, 10), Pal.RED, basis * Vector3(p.x, p.y, z), "solid", Vector3(PI / 2, turn, 0))
-	b.build(card)
+	b.build(t)
 	Geo.wall(t, Vector3(0.5, 2.4, 0.5), Vector3(0, 1.2, 0))
 	return t
 
@@ -444,29 +416,9 @@ static func cloud(parent: Node3D, pos: Vector3, size: float = 1.0) -> Node3D:
 	var c: Node3D = _root(parent, pos)
 	c.scale = Vector3.ONE * size
 	var b := Bag.new()
-	var soft: Node3D = Style.only(_root(c, Vector3.ZERO), [Style.TOY, Style.COMIC])
 	for p: Array in [[Vector3(0, 0.2, 0), 1.45], [Vector3(-1.6, -0.15, 0.2), 1.0], [Vector3(1.6, -0.1, -0.1), 1.1], [Vector3(-2.7, -0.4, 0), 0.65], [Vector3(2.8, -0.4, 0), 0.7], [Vector3(0.8, 0.8, 0.2), 0.9]]:
 		b.add(Geo.ball(p[1], 14), Pal.WHITE, p[0], "cloth")
-	_no_shadow(b.build(soft))
-	var pix: Node3D = Style.only(_root(c, Vector3.ZERO), [Style.PIXEL])
-	b.box(Vector3(6.0, 0.7, 0.8), Pal.PINK, Vector3(0, -0.4, 0), "cloth", Vector3.ZERO, 0.0)
-	b.box(Vector3(3.6, 0.7, 0.8), Pal.PINK, Vector3(-0.4, 0.3, 0), "cloth", Vector3.ZERO, 0.0)
-	b.box(Vector3(1.6, 0.6, 0.8), Pal.PINK, Vector3(0.1, 0.95, 0), "cloth", Vector3.ZERO, 0.0)
-	_no_shadow(b.build(pix))
-	var card: Node3D = Style.only(_root(c, Vector3.ZERO), [Style.CARD])
-	# round boards cut out and glued in front of each other
-	var disc: PackedVector2Array = []
-	for k in 18:
-		disc.append(Vector2.from_angle(TAU * k / 18))
-	var k: int = 0
-	for p: Vector3 in [Vector3(0, 0.1, 1.35), Vector3(-1.55, -0.2, 1.0), Vector3(1.55, -0.15, 1.1), Vector3(-2.6, -0.45, 0.6), Vector3(2.7, -0.42, 0.66), Vector3(0.75, 0.65, 0.85)]:
-		b.add(slab(disc, 0.12), Pal.WHITE, Vector3(p.x, p.y, k * 0.011), "solid", Vector3.ZERO, Vector3(p.z, p.z, 1))
-		k += 1
-	b.box(Vector3(5.3, 0.6, 0.12), Pal.WHITE, Vector3(0.05, -0.75, 0.075))
-	for x: float in [-1.6, 1.5]:
-		b.box(Vector3(0.035, 16.0, 0.035), Pal.DARK, Vector3(x, 8.6, 0), "solid", Vector3.ZERO, 0.0)
-		b.add(Geo.ball(0.1, 8), Pal.DARK, Vector3(x, 0.55, 0.15))
-	_no_shadow(b.build(card))
+	_no_shadow(b.build(c))
 	return c
 
 

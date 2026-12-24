@@ -55,7 +55,7 @@ func _yard() -> void:
 		Scenery.cone(self, p)
 	Scenery.bunting(self, Vector3(-12.5, 3.9, 2.0), Vector3(-8.0, 4.6, 14.4))
 	Scenery.bunting(self, Vector3(12.5, 3.9, 12.0), Vector3(6.0, 4.6, 14.4))
-	Scenery.sign(self, Vector3(1.6, 0, 2.6), PI, "TRAINING YARD\nPlease only burn what is meant to burn")
+	Scenery.sign(self, Vector3(1.6, 0, 2.6), -0.15, "TRAINING YARD\nPlease only burn what is meant to burn")
 	var a := Vector3(-17, 0, -23)
 	var b := Vector3(24, 0, -23)
 	var c := Vector3(24, 0, 20)

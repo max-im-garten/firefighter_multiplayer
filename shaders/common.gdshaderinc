@@ -1,4 +1,4 @@
-// Shared by all surface shaders. Every style gets the same inputs and draws them its own way.
+// Inputs of the surface shader, and noise
 uniform vec4 col : source_color = vec4(1.0);
 uniform int kind = 0;       // 0 solid, 1 grass, 2 glow, 3 cloth, 4 metal, 5 burnable, 6 road, 7 skin
 uniform float char_ = 0.0;  // 0 fresh, 1 burnt black

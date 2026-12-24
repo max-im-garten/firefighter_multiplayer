@@ -39,11 +39,6 @@ func setup(name_: String, helmet: Color, skin: Color) -> void:
 	mark.text = "!"
 	mark.modulate = Pal.YELLOW
 	mark.visible = false
-	Style.changed.connect(func() -> void:
-		_bubble.font = Style.font()
-		_bubble.font_size = 64 if Style.cur == Style.PIXEL else 40
-		_bubble.width = 900 if Style.cur == Style.PIXEL else 620
-		mark.font = Style.font())
 
 
 func _label(p: Vector3, size: int) -> Label3D:
