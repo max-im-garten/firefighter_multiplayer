@@ -14,12 +14,13 @@ run a -- --script=net_test --role=a &
 run b -- --script=net_test --role=b &
 wait
 run kit -- --script=kit &
+run hose --fixed-fps 60 -- --script=hose_lab --level=hose &
 run stage --fixed-fps 60 -- --script=stage --level=stage &
 run stagehost -- --script=stage_net --role=stagehost --level=stage &
 run guest -- --script=stage_net --role=guest &
 wait
 bad=0
-for n in smoke snd rules train host a b kit stage stagehost guest; do
+for n in smoke snd rules train host a b kit hose stage stagehost guest; do
 	if [ "$(cat "$out/$n.code")" != 0 ] || grep -qE "SCRIPT ERROR|FAIL|STUCK" "$out/$n"; then echo "FAILED: $n"; grep -E "SCRIPT ERROR|FAIL|STUCK|  at:|does not work" "$out/$n" | head -20; bad=1; else echo "ok: $n"; fi
 done
 [ -n "$VERBOSE" ] && cat "$out/train" "$out/host" "$out/a" "$out/b"
