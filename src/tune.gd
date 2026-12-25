@@ -29,6 +29,8 @@ const LIST: Array[Array] = [
 	["tank_use", "Hose", "How fast the tank empties", 0.0, 3.0],
 	["tank_fill", "Hose", "How fast the tank fills up (percent per second)", 0.0, 20.0],
 	["hot", "People", "How fast your trousers catch fire near flames", 0.0, 3.0],
+	["frames", "Clay", "Film pictures per second of the figures (0: smooth)", 0.0, 24.0],
+	["boil", "Clay", "How much the clay of the figures changes from picture to picture", 0.0, 1.0],
 ]
 
 var grow: float = 0.3
@@ -54,6 +56,8 @@ var shove: float = 0.45
 var tank_use: float = 1.0
 var tank_fill: float = 1.2
 var hot: float = 1.0
+var frames: float = 12.0
+var boil: float = 0.35
 
 ## The three strengths of the hose. speed: metres per second, rate: drops per second, use: percent of the tank per second,
 ## walk: how fast you still walk, kick: share of the push, spread: how far drops stray, power: what one drop is worth

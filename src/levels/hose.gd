@@ -224,6 +224,10 @@ func finished() -> void:
 	Net.tell("npc", ["hilda", "Not bad. Not dry, either. The red buttons light everything again."])
 
 
+func fires() -> Array[Array]:
+	return [["small", 0], ["middle", 1], ["tall", 2], ["shed", 3], ["all new", 4]]
+
+
 func free_tip() -> String:
 	return ["The red buttons light the towers and the shed again. For science.", "Try full water and jump. Do not tell Hilda.", "If somebody stands on your hose, no water comes. Until they step off.", "Lay down a hose with full water. Then run."][randi() % 4]
 

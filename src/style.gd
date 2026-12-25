@@ -1,16 +1,13 @@
 extends Node
-## The look of the game: a toy world in the late afternoon, with realistic fire, smoke and water.
-## Every model part goes through dress(), every effect gets its material from fx().
+## The look of the game: a film set made of clay under soft studio light, with realistic fire, smoke and water.
+## Light, sky, and the materials of the effects (fx). Solid things get their material from Clay; dress() does that for the old simple models.
 
-const KINDS: Dictionary = {solid = 0, grass = 1, glow = 2, cloth = 3, metal = 4, burn = 5, road = 6, skin = 7}
 ## Effects are drawn in this order
 const ORDER: Dictionary = {haze = -3, puddle = -2, flame = -1, water = 1, puff = 2}
 
 var sun: DirectionalLight3D
 var env: Environment
 var _font: Font = load("res://assets/fonts/fredoka-latin-600-normal.woff2")
-var _surface: Shader = load("res://shaders/surface.gdshader")
-var _cache: Dictionary = {}
 var _fx: Dictionary = {}
 var _noise: Texture2D
 
@@ -21,13 +18,15 @@ func _ready() -> void:
 	env.sky = Sky.new()
 	env.sky.radiance_size = Sky.RADIANCE_SIZE_256
 	env.sky.sky_material = _shader("sky")
+	env.sky.sky_material.set_shader_parameter("skin_tex", load("res://assets/clay/skin.png"))
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color("8ea6c8")
-	env.ambient_light_energy = 0.62
+	env.ambient_light_color = Color(0.80, 0.82, 0.90)
+	env.ambient_light_energy = 0.74
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
-	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.tonemap_white = 2.1
 	env.glow_enabled = true
-	env.glow_intensity = 0.7
+	env.glow_intensity = 0.6
 	env.glow_hdr_threshold = 0.95
 	env.fog_enabled = true
 	env.fog_density = 0.0
@@ -35,18 +34,24 @@ func _ready() -> void:
 	env.fog_depth_begin = 45.0
 	env.fog_depth_end = 170.0
 	env.fog_sky_affect = 0.0
-	env.fog_light_color = Color("a99a90")
+	env.fog_light_color = Color(0.62, 0.74, 0.74)
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
-	sun = DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-20, 126, 0)
-	sun.light_color = Color("ffc58c")
+	sun = DirectionalLight3D.new() # the big studio lamp
+	sun.rotation_degrees = Vector3(-38, 32, 0)
+	sun.light_color = Color(1.0, 0.93, 0.82)
 	sun.light_energy = 1.25
 	sun.shadow_enabled = true
-	sun.shadow_blur = 1.6
+	sun.shadow_blur = 3.0
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
-	sun.directional_shadow_max_distance = 55.0
+	sun.directional_shadow_max_distance = 48.0
+	var fill := DirectionalLight3D.new() # a second lamp from the other side, without shadows
+	fill.rotation_degrees = Vector3(-20, -70, 0)
+	fill.light_color = Color(0.75, 0.86, 1.0)
+	fill.light_energy = 0.5
+	fill.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
+	add_child(fill)
 	add_child(sun)
 
 
@@ -74,31 +79,22 @@ func noise() -> Texture2D:
 	return _noise
 
 
-## Gives a mesh its material
+## Gives an old simple model (Geo) a clay material. kind: solid, grass, glow, cloth, metal, burn, road, skin
 func dress(m: GeometryInstance3D, color: Color, kind: String = "solid") -> void:
 	m.set_meta("kind", kind)
-	if kind == "burn": # things that burn change on their own, so each has its own material
-		m.material_override = _make(color, kind)
-		return
-	var key: String = "%s %s" % [kind, color.to_html()]
-	if not _cache.has(key):
-		_cache[key] = _make(color, kind)
-	m.material_override = _cache[key]
+	var what: Dictionary = {col = Color.from_hsv(color.h, color.s * 0.80, color.v * 0.74), corners = false}
+	match kind:
+		"glow":
+			what.shine = color * 0.8
+		"metal":
+			what.rough = 0.45
+		"grass", "road":
+			what.skin_size = 3.0
+	m.material_override = Clay.mat(what, kind == "burn") # things that burn change on their own, so each has its own material
 
 
 func recolor(m: GeometryInstance3D, color: Color) -> void:
 	dress(m, color, m.get_meta("kind"))
-
-
-func _make(color: Color, kind: String) -> ShaderMaterial:
-	var mat := ShaderMaterial.new()
-	mat.shader = _surface
-	mat.set_shader_parameter("col", Color.from_hsv(color.h, color.s * 0.80, color.v * 0.90))
-	mat.set_shader_parameter("kind", KINDS[kind])
-	mat.set_shader_parameter("char_", 0.0)
-	mat.set_shader_parameter("wet", 0.0)
-	mat.set_shader_parameter("ember", 0.0)
-	return mat
 
 
 ## Material of an effect: "flame", "puff" (smoke, steam, spray, sparks, ash), "water", "haze" or "puddle"

@@ -11,6 +11,7 @@ config/custom_user_dir_name="hold-the-hose"
 [autoload]
 Tune="*res://src/tune.gd"
 Keys="*res://src/keys.gd"
+Clay="*res://src/clay.gd"
 Style="*res://src/style.gd"
 Snd="*res://src/snd.gd"
 Net="*res://src/net.gd"

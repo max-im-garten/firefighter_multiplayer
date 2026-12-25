@@ -79,6 +79,11 @@ func _title_page() -> void:
 		Net.me.face = randi() % 1000)
 	v.add_child(Ui.row([Ui.text("Name", 18), _name, _figure, skin]))
 	_paint_figure()
+	v.add_child(Ui.row([Ui.text("Level", 18), Ui.button(World.LEVELS[World.choice], func() -> void:
+		var all: Array = World.LEVELS.keys()
+		Settings.level = all[(all.find(World.choice) + 1) % all.size()]
+		Net.want_level.emit(Settings.level)
+		_build())]))
 	v.add_child(Ui.button("Play alone", _go.bind("solo"), Pal.RED))
 	v.add_child(Ui.button("Host a game for friends", _go.bind("host"), Pal.RED))
 	_address = LineEdit.new()
@@ -179,4 +184,4 @@ func show_page(id: String) -> void:
 	if open:
 		var b: Array = _pages[id].find_children("*", "Button", true, false)
 		if b.size() > 0 and Keys.pad:
-			b[mini(2, b.size() - 1)].grab_focus()
+			b[mini(3, b.size() - 1)].grab_focus()

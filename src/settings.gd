@@ -6,6 +6,7 @@ static var mouse: float = 1.0
 static var volume: float = 0.8
 static var full: bool = false
 static var address: String = ""
+static var level: String = "stage"
 
 
 static func load_all() -> void:
@@ -16,6 +17,7 @@ static func load_all() -> void:
 	volume = clampf(c.get_value("options", "volume", 0.8), 0.0, 1.0)
 	full = c.get_value("options", "full", false)
 	address = c.get_value("options", "address", "")
+	level = c.get_value("options", "level", "stage")
 	Net.me = Net._clean(c.get_value("me", "who", Net.me))
 
 
@@ -25,6 +27,7 @@ static func save() -> void:
 	c.set_value("options", "volume", volume)
 	c.set_value("options", "full", full)
 	c.set_value("options", "address", address)
+	c.set_value("options", "level", level)
 	c.set_value("me", "who", Net.me)
 	c.save(FILE)
 

@@ -5,11 +5,12 @@ extends Node
 signal started ## the game begins: alone, as host or as guest
 signal stopped(why: String)
 signal crew_changed
+signal want_level(name: String) ## the host plays this level: build it now
 signal found(games: Dictionary)
 
 const PORT: int = 24680
 const BEACON: int = 24681
-const VERSION: int = 1 ## raise it when the messages change
+const VERSION: int = 2 ## raise it when the messages change
 const MAX_PLAYERS: int = 8
 
 var playing: bool = false
@@ -150,8 +151,10 @@ func _roster(all: Dictionary) -> void:
 
 @rpc("authority", "reliable")
 func _welcome(state: Dictionary) -> void:
+	want_level.emit(str(state.level))
 	playing = true
 	started.emit()
+	crew_changed.emit()
 	world.restore(state)
 
 

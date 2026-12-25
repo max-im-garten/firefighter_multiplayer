@@ -6,10 +6,9 @@ grep -E "SCRIPT ERROR|Parse Error" -A2 "$out/import" && exit 1
 run() { name=$1; shift; timeout 100 godot --headless --path . "$@" > "$out/$name" 2>&1; echo $? > "$out/$name.code"; }
 run smoke -- --script=smoke &
 run snd -s tests/snd_test.gd &
-run rules -- --script=rules &
-run train --fixed-fps 60 -- --script=train --seed=1 &
-wait
-run host -- --script=net_test --role=host &
+run rules -- --script=rules --level=hose &
+run train --fixed-fps 60 -- --script=train --level=hose --seed=1 &
+run host -- --script=net_test --role=host --level=hose &
 run a -- --script=net_test --role=a &
 run b -- --script=net_test --role=b &
 wait

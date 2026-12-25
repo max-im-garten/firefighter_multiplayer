@@ -8,6 +8,7 @@ var open: bool = false
 var _box: PanelContainer
 var _rows: Dictionary = {}
 var _info: Label
+var _light: HBoxContainer
 
 
 func _ready() -> void:
@@ -22,11 +23,8 @@ func _ready() -> void:
 	v.add_child(Ui.text("Fire and water", 26, Pal.YELLOW))
 	_info = Ui.text("", 15, Pal.SILVER)
 	v.add_child(_info)
-	var light := HBoxContainer.new()
-	light.add_child(Ui.text("Light:", 16))
-	for k: Array in [["small", 0], ["middle", 1], ["tall", 2], ["shed", 3], ["all new", 4]]:
-		light.add_child(_small(k[0], func() -> void: Net.ask("level", ["light", k[1]])))
-	v.add_child(light)
+	_light = HBoxContainer.new()
+	v.add_child(_light)
 	v.add_child(Ui.row([_small("Fill the tank", func() -> void: Net.ask("level", ["fill"])), _small("Skip a step", func() -> void: Net.ask("level", ["skip"])),
 		_small("Start again", func() -> void: Net.ask("level", ["restart"]))]))
 	var scroll := ScrollContainer.new()
@@ -83,5 +81,10 @@ func toggle() -> void:
 	open = not open
 	visible = open
 	if open:
+		for c: Node in _light.get_children():
+			c.queue_free()
+		_light.add_child(Ui.text("Light:", 16))
+		for k: Array in world.level.fires():
+			_light.add_child(_small(k[0], func() -> void: Net.ask("level", ["light", k[1]])))
 		_info.text = "Changes count at once, for everybody." if Net.is_host() else "Only the host can change these."
 		_show()

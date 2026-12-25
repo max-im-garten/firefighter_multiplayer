@@ -91,6 +91,11 @@ func acts(_p: Player) -> Array[Player.Act]:
 	return out
 
 
+## Fires that can be lit from the tuning panel: name and number of the area
+func fires() -> Array[Array]:
+	return []
+
+
 func free_tip() -> String:
 	return ""
 

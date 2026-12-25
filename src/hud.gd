@@ -83,7 +83,7 @@ func _ready() -> void:
 	_black.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(_black)
 	_root.theme = Ui.theme()
-	world.toast.connect(toast)
+	rewire()
 
 
 func _put(c: Control, preset: int, offset: Vector2) -> void:
@@ -164,3 +164,8 @@ func _steps_show() -> void:
 		var done: bool = k < l.now
 		t.text = ("✓ " if done else "▸ ") + l.steps[k].text + ("   (%s)" % l.note if k == l.now and l.note else "")
 		t.modulate = Color(0.6, 0.9, 0.6, 0.8) if done else Color.WHITE
+
+
+## A new level has been built
+func rewire() -> void:
+	world.toast.connect(toast)

@@ -28,6 +28,11 @@ func _ready() -> void:
 	w = main.world
 	role = main.args.role
 	bot = Bot.new(w.player)
+	Net.started.connect(func() -> void: # guests get the level of the host, and with it a new world
+		if w != main.world:
+			w = main.world
+			bot = Bot.new(w.player)
+			check(w.named == "hose", "plays the level of the host"))
 	call(role)
 
 func done() -> void:

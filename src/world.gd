@@ -4,6 +4,13 @@ extends Node3D
 
 signal toast(text: String)
 
+const LEVELS: Dictionary = {stage = "Clay test stage", hose = "Training: the hose (old models)"}
+
+## Which level the next World builds
+static var choice: String = "stage"
+
+var named: String = choice
+
 var sim := FireSim.new()
 var fx := Fx.new()
 var puddles := Puddles.new()
@@ -26,7 +33,7 @@ func _ready() -> void:
 	add_child(fx)
 	add_child(puddles)
 	add_child(view)
-	level = load("res://src/levels/hose.gd").new()
+	level = load("res://src/levels/%s.gd" % named).new()
 	level.world = self
 	add_child(level)
 	view.ready_to_burn()
@@ -61,7 +68,7 @@ func _send_fire(d: PackedByteArray) -> void:
 
 ## Everything somebody needs who has just joined
 func snapshot() -> Dictionary:
-	return {fire = sim.pack_changes(true), hoses = hoses.pack(), tank = hoses.tank, status = level.status(), tune = Tune.pack()}
+	return {level = named, fire = sim.pack_changes(true), hoses = hoses.pack(), tank = hoses.tank, status = level.status(), tune = Tune.pack()}
 
 
 func restore(s: Dictionary) -> void:

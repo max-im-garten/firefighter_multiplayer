@@ -103,6 +103,8 @@ func _on_happened(what: int, i: int) -> void:
 
 
 func _process(dt: float) -> void:
+	if sim.pos.is_empty():
+		return
 	var m: MultiMesh = _flames.multimesh
 	var n: int = 0
 	var many: float = minf(1.0, 20.0 / maxf(1.0, _burning)) # big fires make bigger clouds, not more of them

@@ -16,6 +16,8 @@ func _ready() -> void:
 		args[kv[0]] = kv[1] if kv.size() > 1 else ""
 	Settings.load_all()
 	Settings.apply()
+	if World.LEVELS.has(args.get("level", Settings.level)):
+		World.choice = args.get("level", Settings.level)
 	world = World.new()
 	world.name = "World"
 	add_child(world)
@@ -27,6 +29,7 @@ func _ready() -> void:
 		n.set("world", world)
 		add_child(n)
 	Net.started.connect(func() -> void: world.player.cam.make_current())
+	Net.want_level.connect(build)
 	Net.stopped.connect(func(_why: String) -> void:
 		_orbit.make_current()
 		world.level.asked(0, "restart", []))
@@ -40,6 +43,22 @@ func _ready() -> void:
 		var t: Node = code.new()
 		t.set("main", self)
 		add_child(t)
+
+
+## Builds another level. Only while nobody plays
+func build(level: String) -> void:
+	if not World.LEVELS.has(level) or world.named == level:
+		return
+	World.choice = level
+	remove_child(world) # at once: the new one gets the same name, and with it the same messages
+	world.free()
+	world = World.new()
+	world.name = "World"
+	add_child(world)
+	move_child(world, 0)
+	for n: CanvasLayer in [hud, menu, tuning]:
+		n.set("world", world)
+	hud.rewire()
 
 
 func _process(dt: float) -> void:
