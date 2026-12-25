@@ -160,7 +160,7 @@ func lump(radii: Vector3, wob: float = 0.03, seed_: int = 0, sides: int = 16) ->
 	for y in rows:
 		for x in sides:
 			var i: int = y * (sides + 1) + x
-			idx.append_array([i, i + sides + 1, i + 1, i + 1, i + sides + 1, i + sides + 2])
+			idx.append_array([i, i + 1, i + sides + 1, i + 1, i + sides + 2, i + sides + 1])
 	_meshes[key] = _finish(v, idx, wob, 1.6 / maxf(radii.length(), 0.05), seed_ % 6)
 	return _meshes[key]
 

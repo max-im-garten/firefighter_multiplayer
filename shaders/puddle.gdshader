@@ -14,7 +14,7 @@ void fragment() {
 	vec3 see = normalize((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz); vec3 up = normalize(vec3(rip.x * 0.25, 1.0, rip.y * 0.25));
 	float fres = pow(1.0 - clamp(dot(see, up), 0.0, 1.0), 3.0);
 	float spec = pow(clamp(dot(reflect(-see, up), normalize(sun_dir)), 0.0, 1.0), 180.0);
-	ALBEDO = vec3(0.02, 0.025, 0.03);
+	ALBEDO = vec3(0.05, 0.045, 0.035);
 	EMISSION = pool * (sky_color * (0.10 + 0.9 * fres) + vec3(1.0, 0.85, 0.6) * spec);
-	ROUGHNESS = 0.25; ALPHA = max(wetness * 0.42, pool * (0.55 + 0.4 * fres)) * smoothstep(1.0, 0.85, r);
+	ROUGHNESS = 0.25; ALPHA = max(wetness * 0.30, pool * (0.38 + 0.5 * fres)) * smoothstep(1.0, 0.85, r);
 }

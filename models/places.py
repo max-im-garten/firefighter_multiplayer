@@ -91,9 +91,10 @@ def truck():
     q = []
     for t in np.linspace(0, 5.6 * math.pi, 60): r = .13 + t * .0195; q.append((-.62 + r * math.cos(t), .75 + r * math.sin(t) * 1.25, 2.33 + .02 * math.sin(t * 1.3), .062))
     o.append(rope("coil", q, HOSE, .062, .026, 3000, dents=16)); 
-    # connection for the hose, with a clay wheel
-    c = V(1.2, 1.02, .70); o.append(clay("outlet", lambda P: join_soft(s_limb(P, c - V(.2, 0, 0), c + V(.14, 0, -.03), .10, .085), s_torus(P, c + V(.12, 0, -.03), .095, .035, (1, 0, -.2)), .02), BRASS, .02, 700, .006, 6, 4, 5, .05, .010, rough=.5, lo=c - .35, hi=c + .35))
-    o.append(clay("valve", lambda P: s_torus(P, c + V(.02, 0, .17), .085, .024), "#4f9a5a", .014, 400, .005, 8, 3, lo=c - .2, hi=c + .35)); 
+    # three connections for hoses, each with its clay wheel
+    for k, y in enumerate((.16, .63, 1.10)):
+        c = V(1.2, y, .72); o.append(clay("outlet", lambda P: join_soft(s_limb(P, c - V(.2, 0, 0), c + V(.14, 0, -.03), .10, .085), s_torus(P, c + V(.12, 0, -.03), .095, .035, (1, 0, -.2)), .02), BRASS, .02, 700, .006, 6, 4 + k, 5, .05, .010, rough=.5, lo=c - .35, hi=c + .35))
+        o.append(clay("valve", lambda P: s_torus(P, c + V(.02, 0, .17), .085, .024), ("#4f9a5a", "#2f7fe8", "#f2b53a")[k], .014, 400, .005, 8, 3 + k, lo=c - .2, hi=c + .35))
     # bell at the front corner
     c = V(-.0, -3.02, 2.47); return o
 

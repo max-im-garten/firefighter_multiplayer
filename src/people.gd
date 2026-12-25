@@ -24,6 +24,9 @@ class Mate:
 
 var world: World
 var mates: Dictionary = {} ## peer id -> Mate
+var me: Figure ## my own body: from inside only its shadow is seen
+var _me_view: int = -1
+var _loud: Dictionary = {} ## peer id -> how much longer they shout
 
 
 func _ready() -> void:
@@ -31,6 +34,8 @@ func _ready() -> void:
 
 
 func _sync() -> void:
+	if Net.crew.has(Net.id()):
+		_build_me(Net.crew[Net.id()])
 	for id: int in mates.keys():
 		if not Net.crew.has(id):
 			mates[id].figure.queue_free()
@@ -93,13 +98,47 @@ func got(id: int, a: PackedFloat32Array) -> void:
 		m.pos = m.to
 
 
+func _build_me(who: Dictionary) -> void:
+	if me and me.get_meta("who") == str(who):
+		return
+	if me:
+		me.queue_free()
+	me = Figure.new()
+	me.face = who.face
+	me.set_meta("who", str(who))
+	add_child(me)
+	me.build(Pal.CREW[who.helmet], Pal.SKINS[who.skin])
+	_me_view = -1
+
+
+func _show_me(dt: float) -> void:
+	var p: Player = world.player
+	me.visible = Net.playing
+	if _me_view != p.view:
+		_me_view = p.view
+		for n: GeometryInstance3D in me.find_children("*", "GeometryInstance3D", true, false):
+			n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if p.view != 0 else GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	me.position = p.get_global_transform_interpolated().origin
+	me.rotation.y = p.yaw
+	me.pitch = p.pitch
+	me.speed = Vector2(p.velocity.x, p.velocity.z).length()
+	me.crouch = p.crouch
+	me.holding = world.hoses.held_by(Net.id()) >= 0 or p.brace != 0
+	me.lying = move_toward(me.lying, 1.0 if p.down > 0.0 else 0.0, dt * 5.0)
+	me.burning = 1.0 if p.hot >= 1.0 else 0.0
+	me.wet = p.wet
+	_feel(Net.id(), me, dt)
+
+
 func _process(dt: float) -> void:
+	if me:
+		_show_me(dt)
 	for id: int in mates:
 		var m: Mate = mates[id]
 		m.pos = m.pos.lerp(m.to, minf(1.0, dt * 14.0)) if m.pos.distance_to(m.to) < 4.0 else m.to
 		m.yaw = lerp_angle(m.yaw, m.to_yaw, minf(1.0, dt * 16.0))
 		m.crouch = move_toward(m.crouch, 1.0 if m.flags & CROUCH else 0.0, dt * 6.0)
-		m.wet = maxf(0.0, m.wet - dt * 0.3)
+		m.wet = maxf(0.0, m.wet - dt * 0.08)
 		m.body.position = m.pos
 		var f: Figure = m.figure
 		f.position = m.pos
@@ -110,9 +149,26 @@ func _process(dt: float) -> void:
 		f.holding = world.hoses.held_by(id) >= 0 or m.brace != 0
 		f.lying = move_toward(f.lying, 1.0 if m.flags & LYING else 0.0, dt * 5.0)
 		f.burning = 1.0 if m.flags & BURNING else 0.0
+		f.wet = m.wet
+		_feel(id, f, dt)
 		if m.flags & BURNING:
 			burn_fx(m.pos, m.yaw, dt)
 		m.sizzle.volume_db = -4.0 if m.flags & BURNING else -80.0
+
+
+## What a body does by itself: it leans against the water, waves while shouting, is afraid of its trousers
+func _feel(id: int, f: Figure, dt: float) -> void:
+	var i: int = world.hoses.held_by(id)
+	var kick: float = 0.0
+	if i >= 0:
+		var flow: Dictionary = world.hoses.flow_of(world.hoses.list[i])
+		kick = maxf(flow.kick if flow else 0.0, world.hoses.list[i].jerk)
+	f.push = move_toward(f.push, kick, dt * 5.0)
+	var loud: float = maxf(0.0, _loud.get(id, 0.0) - dt)
+	_loud[id] = loud
+	f.talk = loud
+	f.act = "wave" if loud > 0.0 and not f.holding else ""
+	f.mood = "scared" if f.burning > 0.0 else "angry" if kick > 0.5 else ""
 
 
 func burn_fx(p: Vector3, yaw: float, dt: float) -> void:
@@ -201,5 +257,6 @@ const SHOUTS: Array[String] = ["Water on!", "Water off!", "Over here!", "HEY!", 
 func shout(id: int) -> void:
 	var p: Vector3 = foot(id) + Vector3.UP * 2.4
 	Snd.at("shout", p)
+	_loud[id] = 1.4
 	if id != Net.id():
 		world.word(SHOUTS[randi() % SHOUTS.size()], p, Pal.WHITE, 0.7)

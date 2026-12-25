@@ -42,6 +42,6 @@ void fragment() {
 	float soft = clamp((-v.z / v.w * 1.0 + VERTEX.z) / 0.35, 0.0, 1.0);
 	float a = smoothstep(0.04, 0.42, heat) * soft;
 	vec3 c = fire(clamp(heat, 0.0, 1.3));
-	ALBEDO = c * a * 1.55;
-	ALPHA = a * mix(0.55, 0.2, smoothstep(0.7, 0.2, heat));
+	ALBEDO = c * a * 1.22;
+	ALPHA = a * mix(0.68, 0.24, smoothstep(0.7, 0.2, heat));
 }

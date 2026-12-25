@@ -1,6 +1,6 @@
 # Working on this project
 
-A 3D first-person multiplayer party game about a volunteer fire brigade. Sister game of "Drop Everything!" (`max-im-garten/firefighter_game`): same town, same people, same equipment, same feeling. Funny, not serious. The world is low fidelity toys; fire, smoke and water look realistic. One look only, no switchable art styles.
+A 3D first-person multiplayer party game about a volunteer fire brigade. Sister game of "Drop Everything!" (`max-im-garten/firefighter_game`): same town, same people, same equipment, same feeling. Funny, not serious. The world is modelling clay like in a stop-motion film; fire, smoke and water look realistic. One look only, no switchable art styles. Before you make anything visible, read `docs/CLAY.md`.
 
 ## Platform: Linux first
 
@@ -19,7 +19,7 @@ Run agents at the same time when their tasks do not touch the same files. Give e
 ## Rules for the code
 
 - Godot 4.8, GDScript, renderer "Compatibility" (runs on old laptops). No add-ons.
-- Everything is made in code: models, sounds, pictures. Only fonts are files.
+- Everything is made by code: models, sounds, pictures. Clay models come from Python code in `models/` (Blender as a Python module) and are saved in `assets/clay/`; never edit those files by hand. Simple props are kneaded in the running game (`src/clay.gd`).
 - A mechanic belongs to a thing, never to a level. A level only says what stands where and what the steps are.
 - The host decides about fire, hoses, tank and steps. Every player decides about their own movement. See `docs/DESIGN.md`.
 - Numbers that decide how fire and water feel live in `src/tune.gd`, nowhere else. They show up in the tuning panel (F3) by themselves.
@@ -28,4 +28,4 @@ Run agents at the same time when their tasks do not touch the same files. Give e
 
 ## Checking
 
-`tools/check.sh` runs all tests without a window. `tools/shots.sh` takes pictures. `tools/build.sh` makes the Linux build in `dist/`.
+`tools/check.sh` runs all tests without a window. `tools/shots.sh` takes pictures, `tools/pic.sh look 1280x720 --from=x,y,z --to=x,y,z` a single one from anywhere in seconds. `tools/film.sh <folder> <part>` films the test stage. `tools/build.sh` makes the Linux build in `dist/`.

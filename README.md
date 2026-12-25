@@ -2,7 +2,7 @@
 
 A silly first-person party game about a volunteer fire brigade, for a few friends in one team. Sister game of "Drop Everything!". Linux for now.
 
-![The burning shed](docs/shed.jpg)
+![Burning clay sculptures on the test stage](docs/stage.jpg)
 
 ## Play
 
@@ -21,10 +21,11 @@ Unpack `hold-the-hose-linux.tar.gz` and start `hold-the-hose.x86_64`. Nothing to
 | Water strength | mouse wheel or R |
 | Let the hose fall | Q |
 | Shout | G |
-| Tuning panel for fire and water | F3 |
+| Look at yourself from outside | V |
+| Tuning panel for fire, water, hose and clay | F3 |
 
 A controller works, too.
 
 ## Work on it
 
-Godot 4.8. `tools/check.sh` runs the tests, `tools/shots.sh` takes pictures, `tools/build.sh` makes the Linux build in `dist/`. How it is built: `docs/DESIGN.md`.
+Godot 4.8. `tools/check.sh` runs the tests, `tools/shots.sh` takes pictures, `tools/build.sh` makes the Linux build in `dist/`. How it is built: `docs/DESIGN.md`. How it looks: `docs/CLAY.md`.

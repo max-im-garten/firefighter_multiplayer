@@ -20,7 +20,7 @@ func _ready() -> void:
 	add_child(_box)
 	var v := VBoxContainer.new()
 	_box.add_child(v)
-	v.add_child(Ui.text("Fire and water", 26, Pal.YELLOW))
+	v.add_child(Ui.text("Tuning", 26, Pal.YELLOW))
 	_info = Ui.text("", 15, Pal.SILVER)
 	v.add_child(_info)
 	_light = HBoxContainer.new()

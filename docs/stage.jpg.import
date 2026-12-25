@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c50ajr742dnef"
-path="res://.godot/imported/shed.jpg-4ae8a30d289bf7d0a274ac78e7b80aa2.ctex"
+uid="uid://d0qb1q7c63j8y"
+path="res://.godot/imported/stage.jpg-7e448437886055f820b048ded456ac3b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://docs/shed.jpg"
-dest_files=["res://.godot/imported/shed.jpg-4ae8a30d289bf7d0a274ac78e7b80aa2.ctex"]
+source_file="res://docs/stage.jpg"
+dest_files=["res://.godot/imported/stage.jpg-7e448437886055f820b048ded456ac3b.ctex"]
 
 [params]
 

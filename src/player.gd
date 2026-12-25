@@ -43,11 +43,13 @@ var bot: Callable ## tests play through this: func(player, dt)
 var move_in: Vector2 = Vector2.ZERO ## for bots
 var low: bool = false ## for bots: crouch
 var cam: Camera3D
-var _hands: Node3D
-var _tool: Node3D
-var _roll: Node3D
+var view: int = 0 ## 0 own eyes, 1 from behind, 2 from the front (to look at yourself)
+var _hands: Hands
+var _far: float = 0.0
+var _look := Vector2.ZERO
 var _send: float = 0.0
 var _step: float = 0.0
+var _walked: float = 0.0
 var _shake: float = 0.0
 var _kick: float = 0.0
 var _foot_time: float = 0.0
@@ -74,35 +76,9 @@ func _ready() -> void:
 	cam.far = 400.0
 	cam.top_level = true
 	add_child(cam)
-	_build_hands()
-	Net.started.connect(spawn)
-
-
-func _build_hands() -> void:
-	_hands = Node3D.new()
+	_hands = Hands.new()
 	cam.add_child(_hands)
-	_tool = Node3D.new()
-	_tool.position = Vector3(0.05, -0.05, -0.1)
-	_tool.scale = Vector3.ONE * 0.74
-	_hands.add_child(_tool)
-	Scenery.nozzle(_tool, Vector3(0.24, -0.27, -0.55))
-	for side: float in [-1.0, 1.0]:
-		var from := Vector3(0.24 + side * 0.24, -0.5, -0.1)
-		var to := Vector3(0.24 + side * 0.035, -0.31, -0.48 - (0.14 if side < 0.0 else 0.0))
-		var arm := Node3D.new()
-		_tool.add_child(arm)
-		arm.position = (from + to) * 0.5
-		arm.basis = Basis.looking_at(to - from)
-		Geo.block(arm, Vector3(0.12, 0.12, from.distance_to(to)), Vector3.ZERO, Pal.NAVY, false, "cloth")
-		Geo.block(arm, Vector3(0.128, 0.128, 0.05), Vector3(0, 0, -0.08), Pal.YELLOW)
-		Geo.part(_tool, Geo.ball(0.075, 9), to, Pal.TAN, "cloth")
-	_roll = Node3D.new()
-	_hands.add_child(_roll)
-	var coil: Node3D = Scenery.coil(_roll, Vector3(0.0, -0.42, -0.62))
-	coil.scale = Vector3.ONE * 0.7
-	coil.rotation.x = 0.5
-	for n: Node in _hands.find_children("*", "GeometryInstance3D", true, false):
-		n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	Net.started.connect(spawn)
 
 
 func spawn() -> void:
@@ -137,6 +113,7 @@ func _unhandled_input(e: InputEvent) -> void:
 func look(d: Vector2) -> void:
 	if down > 0.0:
 		return
+	_look += d
 	yaw = wrapf(yaw + d.x, -PI, PI)
 	pitch = clampf(pitch + d.y, -1.45, 1.45)
 
@@ -161,6 +138,8 @@ func _physics_process(dt: float) -> void:
 	var speed: float = lerpf(RUN if not frozen and Input.is_action_pressed("sprint") and not f else WALK, SNEAK, crouch)
 	if f:
 		speed *= f.walk
+	if i >= 0:
+		speed *= world.hoses.drag(i)
 	if hot >= 1.0:
 		speed *= 1.35
 	if down > 0.0:
@@ -171,7 +150,7 @@ func _physics_process(dt: float) -> void:
 		var k: float = f.kick * Tune.kick * lerpf(1.0, 0.15, crouch) * (0.1 if world.people.helpers(Net.id()) > 0 else 1.0)
 		var back: Vector3 = muzzle().basis.z
 		if is_on_floor():
-			wish += Vector3(back.x, 0, back.z) * k * 0.2
+			wish += Vector3(back.x, 0, back.z) * k * 0.11
 		else:
 			velocity += back * k * dt * 1.2
 		_kick = move_toward(_kick, f.kick, dt * 6.0)
@@ -205,6 +184,7 @@ func _physics_process(dt: float) -> void:
 	if global_position.y < -8.0:
 		spawn()
 	_step += Vector2(velocity.x, velocity.z).length() * dt if is_on_floor() else 0.0
+	_walked = _walked + Vector2(velocity.x, velocity.z).length() * dt if is_on_floor() else _walked
 	if _step > 1.7:
 		_step = 0.0
 		Snd.at("step", global_position, -4.0)
@@ -349,6 +329,8 @@ func _process(dt: float) -> void:
 		press = 0.0
 	if Input.is_action_just_pressed("shout"):
 		Net.ask("shout")
+	if Input.is_action_just_pressed("view"):
+		view = (view + 1) % 3
 	if mine >= 0:
 		var h: Hoses.Hose = world.hoses.list[mine]
 		if Input.is_action_just_pressed("tool"):
@@ -449,12 +431,29 @@ func _camera(dt: float) -> void:
 	if hot >= 1.0:
 		roll += sin(t * 17.0) * 0.05
 	var b: Basis = Basis.from_euler(Vector3(lerpf(pitch, 1.1, lie), yaw, roll) + tremble)
-	cam.global_transform = Transform3D(b, get_global_transform_interpolated().origin + Vector3.UP * lerpf(eye, 0.35, lie))
+	var at: Vector3 = get_global_transform_interpolated().origin
+	var from: Vector3 = at + Vector3.UP * lerpf(eye, 0.35, lie)
+	_far = move_toward(_far, 1.0 if view != 0 else 0.0, dt * 4.0)
+	if view == 0:
+		cam.global_transform = Transform3D(b, from)
+	else: # from outside, but never through a wall
+		var a: float = yaw + (PI if view == 2 else 0.0)
+		var o: Basis = Basis.from_euler(Vector3(clampf(pitch * (0.7 if view == 1 else -0.3), -0.9, 0.5) - 0.12, a, 0))
+		var mid: Vector3 = at + Vector3.UP * lerpf(1.45 - crouch * 0.4, 0.7, lie) + o.x * (0.55 if view == 1 else 0.0)
+		var way: Vector3 = o.z * (3.0 if view == 1 else 2.6) * smoothstep(0.0, 1.0, _far)
+		var q := PhysicsRayQueryParameters3D.create(mid, mid + way * 1.1, 3)
+		var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(q)
+		if hit:
+			way = way.limit_length(maxf(0.3, mid.distance_to(hit.position) - 0.2))
+		cam.global_transform = Transform3D(o, mid + way)
+		if world.people.me: # squeezed against a wall: do not look at your own helmet from inside
+			world.people.me.visible = way.length() > 0.8
 	var mine: int = world.hoses.held_by(Net.id())
-	_hands.visible = mine >= 0 and down <= 0.0
-	if mine >= 0:
-		var on: bool = world.hoses.list[mine].port >= 0
-		_tool.visible = on
-		_roll.visible = not on
-	var sway := Vector3(cos(_step / 1.7 * PI) * 0.012, bob * 0.6, 0.05 * _kick + randfn(0, 1) * 0.004 * _kick)
-	_hands.position = _hands.position.lerp(sway, minf(1.0, dt * 14.0))
+	var h: Hoses.Hose = world.hoses.list[mine] if mine >= 0 else null
+	_hands.kick = maxf(_kick, h.jerk if h else 0.0)
+	_hands.fast = walk
+	_hands.walk = _walked
+	_hands.scared = 1.0 if hot >= 1.0 else hot * 0.4
+	_hands.turn = _hands.turn.lerp(_look / maxf(dt, 0.001), minf(1.0, dt * 12.0))
+	_look = Vector2.ZERO
+	_hands.show_what(0 if not h or down > 0.0 or view != 0 else 1 if h.port >= 0 else 2, h != null and h.on, h.flow if h else 1, dt)

@@ -114,6 +114,8 @@ func _land(i: int, hit: Dictionary, v: Vector3, host: bool) -> bool:
 			world.player.splashed(v, _power[i], _flow[i])
 		elif Net.playing:
 			world.people.splashed(peer)
+	elif body.has_meta("prop"): # things that react to water: they are told on every computer, only the host moves them
+		body.get_meta("prop").splashed(p, v, _power[i], _flow[i])
 	elif body.has_meta("npc"):
 		if host:
 			body.get_meta("npc").splashed(_flow[i])

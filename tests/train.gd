@@ -58,9 +58,10 @@ func _physics_process(dt: float) -> void:
 	var stand: Vector3 = [Vector3(-7.5, 0, -4.2), Vector3(-0.5, 0, -6.0), Vector3(5.5, 0, -8.0), Vector3(9.0, 0, -5.5)][area]
 	if area < 3 and t - since > 14.0: # walk around the tower, the back burns, too
 		var o: Vector3 = l.TOWERS[area].pos
-		stand = o + (stand - o).rotated(Vector3.UP, floorf((t - since) / 14.0) * 1.7)
+		stand = o + (stand - o).rotated(Vector3.UP, [0.0, 0.6, -0.8, -1.4][int((t - since) / 14.0) % 4]) # there and back again: around in circles the hose would wind itself up
 	bot.go(stand)
 	var there: bool = bot.there(1.5)
+	bot.walk = not there # stands still while aiming
 	var fire: bool = there and bot.fight(area, h.flow, dt)
 	w.player.low = there and area == 2
 	if not there:

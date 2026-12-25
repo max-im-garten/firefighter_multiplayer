@@ -15,6 +15,11 @@ func run() -> void:
 	main.hud.visible = false
 	main.world.player.bot = func(_p: Player, _dt: float) -> void: pass
 	main.world.player.global_position = v(main.args.get("me", "0,0,60"))
+	if main.args.has("light"): # --light=0,4 --burn=160: these fires, after so many tenths of a second
+		for a: String in main.args.light.split(","):
+			main.world.level.light(int(a))
+		for i in int(main.args.get("burn", "160")):
+			main.world.sim.step(0.1)
 	RenderingServer.render_loop_enabled = false
 	for i in int(main.args.get("frames", "20")):
 		await get_tree().process_frame

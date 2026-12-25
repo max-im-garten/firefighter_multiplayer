@@ -28,6 +28,13 @@ const LIST: Array[Array] = [
 	["shove", "Hose", "How hard a jet pushes other people", 0.0, 1.5],
 	["tank_use", "Hose", "How fast the tank empties", 0.0, 3.0],
 	["tank_fill", "Hose", "How fast the tank fills up (percent per second)", 0.0, 20.0],
+	["stiff", "Hose", "How stiff a full hose is (0: like a noodle)", 0.0, 1.0],
+	["grip", "Hose", "How well the hose lies still on the ground", 0.0, 3.0],
+	["wave", "Hose", "How fast the water runs through a new hose (metres per second)", 3.0, 40.0],
+	["weight", "Hose", "How much a long, full hose slows you down when all of it is out", 0.0, 0.8],
+	["balloon", "Hose", "How thick the balloon gets when somebody stands on the hose", 1.0, 6.0],
+	["gush", "Hose", "How strong the burst is when they step off", 0.0, 2.0],
+	["wild", "Hose", "How wild a loose hose gets", 0.0, 2.0],
 	["hot", "People", "How fast your trousers catch fire near flames", 0.0, 3.0],
 	["frames", "Clay", "Film pictures per second of the figures (0: smooth)", 0.0, 24.0],
 	["boil", "Clay", "How much the clay of the figures changes from picture to picture", 0.0, 1.0],
@@ -55,6 +62,13 @@ var kick: float = 15.0
 var shove: float = 0.45
 var tank_use: float = 1.0
 var tank_fill: float = 1.2
+var stiff: float = 0.55
+var grip: float = 1.0
+var wave: float = 14.0
+var weight: float = 0.22
+var balloon: float = 4.0
+var gush: float = 1.0
+var wild: float = 1.0
 var hot: float = 1.0
 var frames: float = 12.0
 var boil: float = 0.35

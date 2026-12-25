@@ -144,7 +144,7 @@ func _process(dt: float) -> void:
 			_keys.text += "\nhold %s  lay it down" % Keys.label("use")
 	else:
 		_flow.text = "You hold on tight" if p.brace else ""
-		_keys.text = Keys.fill("{move}  walk    {sprint}  run    {jump}  jump\n{shout}  shout    {tuning}  tuning")
+		_keys.text = Keys.fill("{move}  walk    {sprint}  run    {jump}  jump\n{shout}  shout    {view}  look at yourself    {tuning}  tuning")
 	_tank.value = world.hoses.tank
 	var names: PackedStringArray = []
 	if Net.crew.size() > 1:
@@ -155,7 +155,7 @@ func _process(dt: float) -> void:
 
 func _steps_show() -> void:
 	var l: Level = world.level
-	_title.text = l.title if l.now < l.steps.size() else "Free play"
+	_title.text = l.title if l.steps.is_empty() or l.now < l.steps.size() else "Free play"
 	while _steps.get_child_count() < l.steps.size():
 		_steps.add_child(Ui.text("", 19))
 	for k in l.steps.size():

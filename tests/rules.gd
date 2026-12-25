@@ -85,7 +85,12 @@ func run() -> void:
 	h.ask(1, "connect", [0, 1])
 	h.ask(1, "water", [0, true])
 	h.ask(1, "flow", [0, 2])
-	check(h.list[0].on and h.flow_of(h.list[0]).name == "Full", "connected: full water")
+	check(h.list[0].on and h.flow_of(h.list[0]).is_empty(), "connected, but the water still has to run through the hose")
+	var wait: float = 0.0
+	while h.flow_of(h.list[0]).is_empty() and wait < 6.0:
+		wait += 1.0 / 60.0
+		await get_tree().physics_frame
+	check(h.flow_of(h.list[0]).get("name") == "Full", "full water after %.1f s" % wait)
 	h.ask(1, "take", [1])
 	check(h.held_by(1) == 0 and h.list[1].where == Hoses.SHEET, "nobody carries two hoses")
 	w.player.global_position = Vector3(0, 0, -2)
